@@ -15,5 +15,13 @@ spring:
     default-schema: admitflow
     create-schemas: true
 
+springdoc:
+  api-docs:
+    enabled: ${API_DOCS_ENABLED:true}    # JSON at /v3/api-docs
+  swagger-ui:
+    enabled: ${API_DOCS_ENABLED:true}    # UI at /swagger-ui.html
+    operations-sorter: alpha
+    tags-sorter: alpha
+
 server:
   port: ${PORT:8080}

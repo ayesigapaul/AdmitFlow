@@ -39,4 +39,14 @@ class HealthControllerTest {
         mockMvc.perform(get("/api/v1/applications/00000000-0000-0000-0000-000000000000"))
                 .andExpect(status().isUnauthorized());
     }
+
+    @Test
+    void apiDocsArePublicAndListTheHealthEndpoint() throws Exception {
+        mockMvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.info.title").value("AdmitFlow API"))
+                .andExpect(jsonPath("$.paths['/api/v1/health'].get").exists());
+        mockMvc.perform(get("/swagger-ui/index.html"))
+                .andExpect(status().isOk());
+    }
 }
