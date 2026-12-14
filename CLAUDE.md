@@ -12,18 +12,26 @@ the same inputs must always give the same result. Last year a merit-list complai
 
 ## 1. Source documents (read these, don't guess)
 
-All in `docs/`. Order of authority when they disagree: **BRD > SRS > Logical Data Model > Database Design > Delivery Brief**.
-Client answers given in the Team Workspace count as requirements too. Record them in the decision log.
+All in `docs/`. There are two kinds:
+
+- **From the client (Vidyanidhi, via LogicVeda):** the BRD, the document formats PDF and the xlsx export. These are the
+  requirements. We can't change them, only ask questions about them.
+- **Written by our team (`AdmitFlow_*`):** SRS, Logical Data Model, Database Design, Delivery Brief. These are **our design**.
+  We can revise them when we have a reason, and record the reason in the decision log.
+
+When they disagree, the **BRD wins**, then client answers from the Team Workspace (also requirements, recorded in the decision
+log), then our own docs. BRD Annexure A.3: the fixed paths and their behaviour are set by LogicVeda; *"the rest of the design is
+the team's."*
 
 | File | What it is |
 |---|---|
-| `Vidyanidhi-BRD-v1.0.pdf` | Client business requirements (LV/DEL/BRD/2026-161). R1–R21, business rules BR-1..6, acceptance AC-1..8, Annexure A (fixed conditions). **Highest authority.** |
-| `AdmitFlow_Software_Requirements_Specification_v1.0.pdf` | Testable requirements SRS-FR-001..052, SRS-NFR-001..014, open items SPEC-01..12 |
-| `AdmitFlow_Logical_Data_Model_v1.0.pdf` | Entities, relationships, invariants LDM-01..15 |
-| `AdmitFlow_Database_Design_v1.0.pdf` | Proposed PostgreSQL schema (30 tables), constraints, RLS, locking, Flyway plan, DB-01..17 blockers |
-| `AdmitFlow_Project_Context_and_Delivery_Brief_v1.0.pdf` | Team orientation, calendar, proposed 4-person split |
-| `Vidyanidhi_document_formats.pdf` | Print formats: provisional allotment letter (p.1), notice-board merit list (p.2) |
-| `VIE_admissions_2026_export.xlsx` | **Real personal data.** Last year's export. Never commit it, never copy it into code or fixtures, never paste its rows into prompts. |
+| `Vidyanidhi-BRD-v1.0.pdf` | *(client)* Business requirements (LV/DEL/BRD/2026-161). R1–R21, business rules BR-1..6, acceptance AC-1..8, Annexure A (fixed conditions). **Highest authority.** |
+| `AdmitFlow_Software_Requirements_Specification_v1.0.pdf` | *(ours)* Testable requirements SRS-FR-001..052, SRS-NFR-001..014, open items SPEC-01..12 |
+| `AdmitFlow_Logical_Data_Model_v1.0.pdf` | *(ours)* Entities, relationships, invariants LDM-01..15 |
+| `AdmitFlow_Database_Design_v1.0.pdf` | *(ours)* Proposed PostgreSQL schema (30 tables), constraints, RLS, locking, Flyway plan, DB-01..17 blockers |
+| `AdmitFlow_Project_Context_and_Delivery_Brief_v1.0.pdf` | *(ours)* Team orientation, calendar, proposed 4-person split |
+| `Vidyanidhi_document_formats.pdf` | *(client)* Print formats: provisional allotment letter (p.1), notice-board merit list (p.2) |
+| `VIE_admissions_2026_export.xlsx` | *(client)* **Real personal data.** Last year's export. Never commit it, never copy it into code or fixtures, never paste its rows into prompts. |
 
 > ⚠️ The PDFs are marked *Confidential, project team only*, and the GitHub repo is meant to be **public**. Keep `docs/*.pdf` and
 > `docs/*.xlsx` out of git (see §9) unless the team lead confirms the PDFs may be published.
@@ -99,19 +107,20 @@ Release: PR `develop -> main` once the milestone is stable, then tag on `main` (
 | GET | `/api/v1/health` | Health check (must return UP; expose no tenant or applicant data) |
 
 Extra endpoints are fine as long as they live alongside these. Payload shapes and status codes are **not** defined by the BRD
-(SPEC-12). Document them in the API design and keep them stable once frozen.
+(SPEC-12). Our answer is **JSON:API v1.1** (`application/vnd.api+json`). Follow [docs/design/api-conventions.md](docs/design/api-conventions.md)
+for document shape, naming, errors (cross-tenant = 404) and the documented exceptions (`/health`, multipart uploads).
 
 ---
 
-## 4. Proposed repository layout
+## 4. Repository layout
 
-Proposed, not final. Update this section when the skeleton is merged.
+The skeleton is in place (Week 1). Keep this section current when folders change.
 
 ```
 /
-├── backend/                 Spring Boot 3, Java 21 (Maven or Gradle: pick one, record it)
+├── backend/                 Spring Boot 3.5, Java 21, Maven (wrapper: ./mvnw), package com.admitflow
 │   └── src/main/resources/db/migration/   Flyway V1__..., V2__...
-├── frontend/                React 18 + TypeScript (Vite)
+├── frontend/                React 18 + TypeScript (Vite 8, oxlint), Node 22.12+
 ├── docker-compose.yml       PostgreSQL for local dev (healthcheck enabled)
 ├── .github/workflows/       CI: build + test backend & frontend on every PR
 ├── docs/
@@ -267,6 +276,8 @@ dist/
 ## 10. Open decisions: do NOT silently decide these
 
 Flag them, raise them with Dr. Deshpande through the Team Workspace, and record each answer in `docs/decision-log.md`.
+The question lists live in `docs/questions/`: `client-questions.md` (business rules, for Dr. Deshpande) and
+`logicveda-questions.md` (hosting, platform, submission). Add new questions there, never as code comments.
 Anything overdue goes in the Friday status note.
 
 | ID | Question | Owner | Due |
@@ -325,9 +336,9 @@ Platform roadmap: Wk2 (18–24 Dec) Core Applications & Multi-Tenancy · Wk3 (25
 Wk4 (1–12 Jan) Release & Client Walkthrough.
 
 **Week 1 "done when":**
-- [ ] GitHub repo exists and every teammate can clone it
-- [ ] Spring Boot app starts and its health endpoint returns UP on localhost (use `GET /api/v1/health`, the fixed path)
-- [ ] `docker compose up` starts PostgreSQL and the container shows **healthy**
+- [x] GitHub repo exists (https://github.com/ayesigapaul/AdmitFlow). Every teammate can clone it once they're added as collaborators
+- [x] Spring Boot app starts and `GET /api/v1/health` returns `{"status":"UP"}` on localhost
+- [x] `docker compose up` starts PostgreSQL and the container shows **healthy**
 
 **Rhythm:** status note every **Friday by 6 pm** (completed, planned, blocked, questions pending), plus the weekly mentor update in the platform.
 

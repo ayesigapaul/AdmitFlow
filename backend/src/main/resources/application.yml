@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: admitflow
+  datasource:
+    # Local defaults match docker-compose.yml. Real values come from environment variables (never commit secrets).
+    url: ${DB_URL:jdbc:postgresql://localhost:${DB_PORT:5433}/admitflow}
+    username: ${DB_USERNAME:admitflow}
+    password: ${DB_PASSWORD:admitflow}
+  docker:
+    compose:
+      # Local dev: spring-boot:run starts the database from the repo's compose file (if not already running)
+      # and leaves it running when the app stops. Ignored in tests and in the packaged jar.
+      file: ../docker-compose.yml
+      lifecycle-management: start-only
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate   # schema is owned by Flyway, never by Hibernate
+  flyway:
+    schemas: admitflow
+    default-schema: admitflow
+    create-schemas: true
+
+springdoc:
+  api-docs:
+    enabled: ${API_DOCS_ENABLED:true}    # JSON at /v3/api-docs
+  swagger-ui:
+    enabled: ${API_DOCS_ENABLED:true}    # UI at /swagger-ui.html
+    operations-sorter: alpha
+    tags-sorter: alpha
+
+server:
+  port: ${PORT:8080}
