@@ -78,6 +78,7 @@ docker compose up -d && docker compose ps
 # 2. Backend: http://localhost:8080
 cd backend && ./mvnw spring-boot:run
 curl localhost:8080/api/v1/health          # {"status":"UP"}
+open http://localhost:8080/swagger-ui.html  # Swagger UI: every endpoint (JSON: /v3/api-docs)
 
 # 3. Frontend: http://localhost:5173 (/api is proxied to :8080)
 cd frontend && npm install && npm run dev
