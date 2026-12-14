@@ -1,6 +1,6 @@
 # API conventions: JSON:API v1.1
 
-**Status:** Proposed (D-002). Waiting for LogicVeda to confirm what payloads the platform's automated checks send (see §10).
+**Status:** Team decision (D-002). BRD Annexure A.3 fixes only the paths and their behaviour; *"the rest of the design is the team's."*
 **Spec:** <https://jsonapi.org/format/> (v1.1) and <https://jsonapi.org/recommendations/>.
 **Resolves:** SPEC-12 (request/response payloads, status codes, error bodies for the fixed endpoints).
 
@@ -14,7 +14,7 @@ and methods are **not changed** by anything in this document.
 | | Rule |
 |---|---|
 | Response `Content-Type` | `application/vnd.api+json` |
-| Request `Content-Type` | `application/vnd.api+json`. **Also accept `application/json`**, so tools and platform checks that send plain JSON still work. This is a deliberate leniency, logged in D-002. |
+| Request `Content-Type` | `application/vnd.api+json`. **Also accept `application/json`**, so curl, Postman and any HTTP client that sends plain JSON still works. This is a deliberate leniency, logged in D-002. |
 | 415 Unsupported Media Type | Request uses `application/vnd.api+json` with any media-type parameter other than `ext`/`profile` (spec MUST) |
 | 406 Not Acceptable | Every JSON:API instance in `Accept` carries a parameter other than `ext`/`profile` (spec MUST) |
 | Extensions / profiles | None in Release 1.0 |
@@ -280,10 +280,13 @@ Print views (allotment letter, notice-board merit list) are HTML/PDF, not API do
 - A contract test per fixed endpoint (MockMvc). It checks the `Content-Type`, the top-level shape, the `type`/`id`, the status
   codes, the error format, and that a second institution gets **404**.
 
-## 10. Questions before we freeze this (ask Veda / LogicVeda)
+## 10. Known risk
 
-1. What request body and `Content-Type` do the **platform's automated checks** send to each fixed endpoint, and what do they
-   assert in the response? If they send plain JSON such as `{"username","password"}` to `/auth/login`, we need an adapter there.
-2. What does the platform health check expect? `{"status":"UP"}`, or just HTTP 200?
-3. How do the checks upload the file to `/imports/applications` (multipart field name)?
-4. Is JSON:API acceptable to LogicVeda as the project's response standard? Record the answer in the decision log.
+BRD Annexure A.3 says the LogicVeda platform **tests the live system automatically** on the fixed paths. The payloads are our
+design, but we don't know exactly what those automated checks send. To reduce the risk:
+
+- Keep every fixed path and HTTP method exactly as listed. Make sure every success and error status code is correct (§5).
+- Accept `application/json` as well as `application/vnd.api+json` on requests (§1).
+- `/health` returns plain `{"status":"UP"}`, matching the Week 1 task ("health endpoint returns UP").
+- If a platform check ever fails on payload shape, fix it with a small adapter at that endpoint, record it in the decision log,
+  and leave the conventions as they are.
