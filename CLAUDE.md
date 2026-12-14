@@ -276,6 +276,8 @@ dist/
 ## 10. Open decisions: do NOT silently decide these
 
 Flag them, raise them with Dr. Deshpande through the Team Workspace, and record each answer in `docs/decision-log.md`.
+The question lists live in `docs/questions/`: `client-questions.md` (business rules, for Dr. Deshpande) and
+`logicveda-questions.md` (hosting, platform, submission). Add new questions there, never as code comments.
 Anything overdue goes in the Friday status note.
 
 | ID | Question | Owner | Due |
