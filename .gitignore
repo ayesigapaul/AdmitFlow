@@ -1,0 +1,27 @@
+# Client data & confidential docs (BRD Annexure A.4) - never commit
+docs/*.xlsx
+docs/*.pdf
+*.xlsx
+*.xls
+*.csv
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+application-local.*
+
+# Build output
+target/
+build/
+.gradle/
+node_modules/
+dist/
+coverage/
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store

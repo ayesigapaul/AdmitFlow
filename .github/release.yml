@@ -1,0 +1,13 @@
+# Categories for auto-generated release notes (label your PRs)
+changelog:
+  categories:
+    - title: Features
+      labels: [feature]
+    - title: Fixes
+      labels: [bug]
+    - title: Data import
+      labels: [import]
+    - title: Docs
+      labels: [docs]
+    - title: Other changes
+      labels: ['*']
