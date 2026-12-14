@@ -6,6 +6,8 @@ Client answers are part of the requirements.
 | # | Date | Decision / answer | Source (who, where) | Affects | Ref |
 |---|------|-------------------|---------------------|---------|-----|
 | D-001 | 2026-12-14 | Branching: `main` (releases), `develop` (integration), `task/<name>` per task; PR + 1 review + green CI | Team | Repo | CLAUDE.md §2 |
+| D-002 | 2026-12-14 | **Proposed:** API responses use JSON:API v1.1 (`application/vnd.api+json`); exceptions: `/health` plain JSON, multipart for file uploads, `application/json` requests accepted. Pending platform-check confirmation | Team | All endpoints | docs/design/api-conventions.md |
+| D-003 | 2026-12-14 | **Temporary:** required PR approvals set to 0 until teammates are added as collaborators; PR + green CI still required. Restore to 1 once they join | Team lead | Repo rules | CLAUDE.md §2 |
 
 ## Open (awaiting client)
 

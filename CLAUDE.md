@@ -99,7 +99,8 @@ Release: PR `develop -> main` once the milestone is stable, then tag on `main` (
 | GET | `/api/v1/health` | Health check (must return UP; expose no tenant or applicant data) |
 
 Extra endpoints are fine as long as they live alongside these. Payload shapes and status codes are **not** defined by the BRD
-(SPEC-12). Document them in the API design and keep them stable once frozen.
+(SPEC-12). Our answer is **JSON:API v1.1** (`application/vnd.api+json`). Follow [docs/design/api-conventions.md](docs/design/api-conventions.md)
+for document shape, naming, errors (cross-tenant = 404) and the documented exceptions (`/health`, multipart uploads).
 
 ---
 
