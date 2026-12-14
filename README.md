@@ -67,7 +67,7 @@ flowchart LR
 
 ## 🚀 Getting started
 
-**You need:** JDK 21 (newer also works; CI uses 21) · Node 22.12+ · Docker (Desktop, Colima or similar). The Maven wrapper is included, so you don't need to install Maven.
+**You need:** JDK 21 (newer also works; CI uses 21) · Node 22.12+ (`.nvmrc` pins 22, so `nvm use` or Herd picks it automatically) · Docker (Desktop, Colima or similar). The Maven wrapper is included, so you don't need to install Maven.
 
 ```bash
 git clone https://github.com/ayesigapaul/AdmitFlow.git && cd AdmitFlow
