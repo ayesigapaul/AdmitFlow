@@ -63,6 +63,15 @@
             <artifactId>flyway-database-postgresql</artifactId>
         </dependency>
 
+        <!-- Dev only: ./mvnw spring-boot:run starts ../docker-compose.yml and connects to it.
+             Not packaged in the jar and skipped in tests. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-docker-compose</artifactId>
+            <scope>runtime</scope>
+            <optional>true</optional>
+        </dependency>
+
         <!-- Tests: JUnit 5 + Testcontainers (real PostgreSQL) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

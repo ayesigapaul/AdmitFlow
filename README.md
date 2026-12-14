@@ -72,25 +72,22 @@ flowchart LR
 ```bash
 git clone https://github.com/ayesigapaul/AdmitFlow.git && cd AdmitFlow
 
-# 1. Database: PostgreSQL 17 on localhost:5432 (wait until it shows "healthy")
-docker compose up -d && docker compose ps
-
-# 2. Backend: http://localhost:8080
+# Backend: starts PostgreSQL (Docker Compose, port 5433) by itself, then the API on http://localhost:8080
 cd backend && ./mvnw spring-boot:run
-curl localhost:8080/api/v1/health          # {"status":"UP"}
-open http://localhost:8080/swagger-ui.html  # Swagger UI: every endpoint (JSON: /v3/api-docs)
 
-# 3. Frontend: http://localhost:5173 (/api is proxied to :8080)
+# Frontend: http://localhost:5173 (/api is proxied to :8080)
 cd frontend && npm install && npm run dev
 ```
+
+Check it: http://localhost:8080/api/v1/health returns `{"status":"UP"}`. Swagger UI is at http://localhost:8080/swagger-ui.html.
+To run only the database: `docker compose up -d`.
 
 **Tests:** `cd backend && ./mvnw verify` (needs Docker running: Testcontainers starts a throwaway PostgreSQL).
 
 <details>
 <summary>Troubleshooting</summary>
 
-- **Port 5432 already in use:** start the DB on another port and point the backend at it:
-  `DB_PORT=5433 docker compose up -d`, then `DB_URL=jdbc:postgresql://localhost:5433/admitflow ./mvnw spring-boot:run`.
+- **Port 5433 already in use:** pick another port for both the DB and the app: `DB_PORT=5440 ./mvnw spring-boot:run`.
 - **Colima: Testcontainers says "Could not find a valid Docker environment":**
   `export DOCKER_HOST=unix://$HOME/.colima/default/docker.sock TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock`
 - Config comes from environment variables (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `PORT`). Never commit a `.env` file.
