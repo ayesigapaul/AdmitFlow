@@ -112,15 +112,15 @@ for document shape, naming, errors (cross-tenant = 404) and the documented excep
 
 ---
 
-## 4. Proposed repository layout
+## 4. Repository layout
 
-Proposed, not final. Update this section when the skeleton is merged.
+The skeleton is in place (Week 1). Keep this section current when folders change.
 
 ```
 /
-├── backend/                 Spring Boot 3, Java 21 (Maven or Gradle: pick one, record it)
+├── backend/                 Spring Boot 3.5, Java 21, Maven (wrapper: ./mvnw), package com.admitflow
 │   └── src/main/resources/db/migration/   Flyway V1__..., V2__...
-├── frontend/                React 18 + TypeScript (Vite)
+├── frontend/                React 18 + TypeScript (Vite 8, oxlint), Node 22.12+
 ├── docker-compose.yml       PostgreSQL for local dev (healthcheck enabled)
 ├── .github/workflows/       CI: build + test backend & frontend on every PR
 ├── docs/
@@ -336,9 +336,9 @@ Platform roadmap: Wk2 (18–24 Dec) Core Applications & Multi-Tenancy · Wk3 (25
 Wk4 (1–12 Jan) Release & Client Walkthrough.
 
 **Week 1 "done when":**
-- [ ] GitHub repo exists and every teammate can clone it
-- [ ] Spring Boot app starts and its health endpoint returns UP on localhost (use `GET /api/v1/health`, the fixed path)
-- [ ] `docker compose up` starts PostgreSQL and the container shows **healthy**
+- [x] GitHub repo exists (https://github.com/ayesigapaul/AdmitFlow). Every teammate can clone it once they're added as collaborators
+- [x] Spring Boot app starts and `GET /api/v1/health` returns `{"status":"UP"}` on localhost
+- [x] `docker compose up` starts PostgreSQL and the container shows **healthy**
 
 **Rhythm:** status note every **Friday by 6 pm** (completed, planned, blocked, questions pending), plus the weekly mentor update in the platform.
 

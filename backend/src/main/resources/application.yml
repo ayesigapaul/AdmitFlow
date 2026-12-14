@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: admitflow
+  datasource:
+    # Local defaults match docker-compose.yml. Real values come from environment variables (never commit secrets).
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/admitflow}
+    username: ${DB_USERNAME:admitflow}
+    password: ${DB_PASSWORD:admitflow}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate   # schema is owned by Flyway, never by Hibernate
+  flyway:
+    schemas: admitflow
+    default-schema: admitflow
+    create-schemas: true
+
+server:
+  port: ${PORT:8080}
