@@ -67,15 +67,33 @@ flowchart LR
 
 ## 🚀 Getting started
 
-> 🚧 The skeleton lands in Week 1 (`task/repo-skeleton`). These steps will be filled in when it does.
+**You need:** JDK 21 (newer also works; CI uses 21) · Node 22.12+ · Docker (Desktop, Colima or similar). The Maven wrapper is included, so you don't need to install Maven.
 
 ```bash
-git clone https://github.com/ayesigapaul/AdmitFlow.git
-cd AdmitFlow
-docker compose up -d                  # PostgreSQL (shows "healthy")
-# backend:  cd backend  && ./mvnw spring-boot:run   → GET http://localhost:8080/api/v1/health
-# frontend: cd frontend && npm install && npm run dev
+git clone https://github.com/ayesigapaul/AdmitFlow.git && cd AdmitFlow
+
+# 1. Database: PostgreSQL 17 on localhost:5432 (wait until it shows "healthy")
+docker compose up -d && docker compose ps
+
+# 2. Backend: http://localhost:8080
+cd backend && ./mvnw spring-boot:run
+curl localhost:8080/api/v1/health          # {"status":"UP"}
+
+# 3. Frontend: http://localhost:5173 (/api is proxied to :8080)
+cd frontend && npm install && npm run dev
 ```
+
+**Tests:** `cd backend && ./mvnw verify` (needs Docker running: Testcontainers starts a throwaway PostgreSQL).
+
+<details>
+<summary>Troubleshooting</summary>
+
+- **Port 5432 already in use:** start the DB on another port and point the backend at it:
+  `DB_PORT=5433 docker compose up -d`, then `DB_URL=jdbc:postgresql://localhost:5433/admitflow ./mvnw spring-boot:run`.
+- **Colima: Testcontainers says "Could not find a valid Docker environment":**
+  `export DOCKER_HOST=unix://$HOME/.colima/default/docker.sock TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock`
+- Config comes from environment variables (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `PORT`). Never commit a `.env` file.
+</details>
 
 ## 🔌 API contract
 
