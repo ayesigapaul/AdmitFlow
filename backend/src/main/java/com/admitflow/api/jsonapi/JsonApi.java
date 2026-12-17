@@ -3,6 +3,7 @@ package com.admitflow.api.jsonapi;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import java.util.List;
 import java.util.Map;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 
 /**
@@ -15,6 +16,14 @@ public final class JsonApi {
     public static final MediaType MEDIA = MediaType.valueOf(MEDIA_TYPE);
 
     private JsonApi() {
+    }
+
+    /** JSON:API: a POST with the wrong resource type is a 409. */
+    public static void requireType(String actual, String expected) {
+        if (!expected.equals(actual)) {
+            throw new ApiException(HttpStatus.CONFLICT, "TYPE_MISMATCH", "Wrong resource type",
+                    "This endpoint creates resources of type '" + expected + "'.");
+        }
     }
 
     /** Top-level document. {@code data} is one {@link Resource} or a list of them. */

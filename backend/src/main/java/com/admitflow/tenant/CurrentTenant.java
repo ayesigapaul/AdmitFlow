@@ -31,6 +31,11 @@ public final class CurrentTenant {
         return UUID.fromString(token().getToken().getSubject());
     }
 
+    /** False for applicants, who may only see what is theirs. */
+    public static boolean isStaff() {
+        return "STAFF".equals(token().getToken().getClaimAsString(StaffTokens.KIND));
+    }
+
     /** The record, or the standard 404 when it doesn't exist <b>or belongs to another institution</b> (AC-1). */
     public static <T> T require(Optional<T> found) {
         return found.orElseThrow(NotFoundException::new);

@@ -1,6 +1,5 @@
 package com.admitflow.auth;
 
-import com.admitflow.api.jsonapi.ApiException;
 import com.admitflow.api.jsonapi.JsonApi;
 import com.admitflow.auth.StaffTokens.StaffSession;
 import io.swagger.v3.oas.annotations.Operation;
@@ -36,11 +35,7 @@ class AuthController {
             consumes = {JsonApi.MEDIA_TYPE, MediaType.APPLICATION_JSON_VALUE},
             produces = {JsonApi.MEDIA_TYPE, MediaType.APPLICATION_JSON_VALUE})
     ResponseEntity<JsonApi.Document> login(@Valid @RequestBody LoginRequest request) {
-        if (!"sessions".equals(request.data().type())) {
-            // JSON:API: a POST with the wrong resource type is a 409
-            throw new ApiException(HttpStatus.CONFLICT, "TYPE_MISMATCH", "Wrong resource type",
-                    "This endpoint creates resources of type 'sessions'.");
-        }
+        JsonApi.requireType(request.data().type(), "sessions");
         LoginRequest.Attributes a = request.data().attributes();
         StaffSession session = loginService.login(a.institutionCode(), a.loginIdentifier(), a.password());
         return ResponseEntity.status(HttpStatus.CREATED).body(document(session));

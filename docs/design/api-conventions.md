@@ -149,7 +149,7 @@ Request:
 ```json
 { "data": { "type": "applications",
     "attributes": {
-      "cetRollNumber": "MHCET-TEST-0001",
+      "dateOfBirth": "2008-10-07", "cetRollNumber": "MHCET-TEST-0001",
       "cetPercentile": 97.84, "mathematicsPercentile": 98.10, "physicsPercentile": 95.02 },
     "relationships": {
       "category": { "data": { "type": "admission-categories", "id": "…" } },
@@ -158,17 +158,20 @@ Request:
         { "type": "cycle-branches", "id": "…it…" } ] } } } }
 ```
 - **The order of the `preferredBranches` array is the preference order** (1st = highest). Maximum 5, no duplicates. All branches must belong to the open cycle.
+- All attributes are required *(SPEC-01, proposal D-023)*. Only a signed-in applicant can submit (`403` for staff).
 - Who the applicant is comes from the applicant's authenticated session, *(SPEC-02)*. The institution always comes from the server, never from the body.
 
 `201 Created` + `Location: /api/v1/applications/{id}`. Returns `applications` with `applicationNumber` and `status: "SUBMITTED"`,
 plus the generated `documents` slots in the relationships.
-Errors: `409 DUPLICATE_APPLICATION` (mobile or CET roll already used; the detail doesn't say which value) · `422 TOO_MANY_PREFERENCES` · `422 VALIDATION_FAILED`.
+Errors: `409 DUPLICATE_APPLICATION` (this applicant or this CET roll already has one in the cycle; the detail doesn't say which) ·
+`409 APPLICATIONS_CLOSED` (no open cycle) · `409 CYCLE_NOT_READY` (no required documents set up) ·
+`404` a branch or category that isn't offered here · `422 TOO_MANY_PREFERENCES` · `422 VALIDATION_FAILED`.
 
 ### 7.3 `GET /api/v1/applications/{id}`: one application with status
 
 `200 OK`. Attributes: `applicationNumber`, `status`, `submittedAt`, `cancellationReason`, the score fields.
-`include` supports `documents`, `preferences`, `allotment`, `preferenceEvaluations`, `category`. The applicant status page uses
-`?include=documents,preferences,allotment,preferenceEvaluations`.
+`include` supports `documents` (`application-documents`), `preferences` (`cycle-branches`) and `category` now. Branch order is the order of
+`relationships.preferredBranches`. `allotment` and `preferenceEvaluations` come with the rounds and give a **400** until then.
 
 ```json
 { "type": "preference-evaluations", "id": "…",
