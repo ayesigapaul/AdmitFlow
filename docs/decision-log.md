@@ -16,14 +16,18 @@ Client answers are part of the requirements.
 | D-009 | 2026-12-17 | **Assumption (team proposal, to confirm):** the final tie-break after CET, Maths, Physics and DOB is the **lower application number**. Application numbers are assigned at submission, increase, are unique per institution and are never reused. Never chance, UUID or row order | Team, at client's request to name the rule (17 Dec) | Merit comparator | BRD Rule 3, SPEC-04, DB-08, Q5 |
 | D-010 | 2026-12-17 | **Assumption:** in the 2026 test merit list, applicants tied on CET are marked "Mathematics and Physics not in file". These values are never invented | Team | Import report, test merit list | Q28 |
 | D-011 | 2026-12-17 | **Conflict, open:** the client's 17 Dec note asks the round to consider the applicant's category **before** OPEN. BRD Rule 2 and R10 say **OPEN first**. Pool order is built as a single engine setting. The design follows BRD Rule 2 until the client (and the Principal) confirm a change in writing | Dr. Deshpande, Team Workspace, 17 Dec vs BRD §11 | Allotment engine | BRD Rule 2, R10 |
+| D-012 | 2026-12-17 | **Client answer:** the final tie-break (lower application number, D-009), the separate NT-B/NT-C/NT-D/VJ categories (D-005) and the handling of marks out of 600 (D-007) are **accepted as described** in design v1.1. (Closes OPEN-06.) | Dr. Deshpande, Team Workspace, 17 Dec 12:27 | Merit comparator, categories, import | BRD Rule 3, Q5 |
+| D-013 | 2026-12-17 | **Assumption, by client instruction:** until the category-first request (D-011) is settled, the round uses the order in the signed BRD: **OPEN first, then own category**. The client cannot approve the design until the conflict is settled | Dr. Deshpande, Team Workspace, 17 Dec 12:27 | Allotment engine, design approval | BRD Rule 2, R10, D-011 |
+| D-014 | 2026-12-17 | **Client answer:** "received" for SEBC validity means **verified by the office**. An uploaded but unverified (or rejected) certificate does not count. Finalises D-006 | Dr. Deshpande, Team Workspace, 17 Dec 12:27 | Eligibility | D-006, R7 |
+| D-015 | 2026-12-17 | **Client answer:** Mgmt rows are listed as **"Not in this system"** and are never allotted. The import gives them outcome REJECTED, reason `NOT_IN_SYSTEM`. They are never loaded as applications and still count towards 1,866. Finalises D-008 | Dr. Deshpande, Team Workspace, 17 Dec 12:27 | Import, row report | D-008 |
 
 ## Open (awaiting client)
 
 | ID | Question | Owner | Due | Status |
 |----|----------|-------|-----|--------|
 | OPEN-01 | NT-B, NT-C, NT-D, VJ separate seat categories? | Admissions In-charge | 19 Dec | Closed: D-005 |
-| OPEN-02 | Maratha (SEBC) without validity certificate competes as OPEN? | Principal | 19 Dec | Closed: D-006 ("received" = verified, to confirm) |
+| OPEN-02 | Maratha (SEBC) without validity certificate competes as OPEN? | Principal | 19 Dec | Closed: D-006, D-014 |
 | OPEN-03 | Treatment of CET values given as marks out of 600 | Admissions In-charge | Before load | Closed: D-007 |
 | OPEN-04 | Are Mgmt seats in this system? | Principal | 22 Dec | Closed: D-008 |
-| OPEN-05 | Allotment pool order: OPEN first (BRD Rule 2) or category first (17 Dec note)? | Admissions In-charge + Principal | 19 Dec | Open: D-011 |
-| OPEN-06 | Confirm final tie-break = lower application number | Admissions In-charge | 19 Dec | Open: D-009 |
+| OPEN-05 | Allotment pool order: OPEN first (BRD Rule 2) or category first (17 Dec note)? | Admissions In-charge + Principal | 19 Dec | **Open:** D-011. Assume OPEN first until settled (D-013). Blocks design approval |
+| OPEN-06 | Confirm final tie-break = lower application number | Admissions In-charge | 19 Dec | Closed: D-012 |
