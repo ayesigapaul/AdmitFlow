@@ -197,8 +197,14 @@ CAP rounds (the state runs them; the office only types in vacant seats), online 
   composite FKs `(institution_id, id)` so rows can't point across tenants. Repeat `admission_cycle_id` where same-cycle integrity matters.
 - **A cross-institution request returns 404 "not found"**, never 403. It must look exactly like a record that doesn't exist (AC-1).
 - Take the tenant from the **authenticated principal**, never from a request body or parameter.
+- **How, in code (D-021):** a repository for a tenant-owned entity extends `TenantRepository<T>`, never `JpaRepository`
+  (so no unscoped `findById`/`findAll`). Every method takes `UUID institutionId`; pass `CurrentTenant.institutionId()`, which
+  reads the token only. Turn "not in my institution" into the shared 404 with `CurrentTenant.require(...)`. A deliberate
+  exception (sign-in) is marked `@CrossTenant(reason = ...)`. `TenantRepositoryRulesTest` fails the build otherwise.
+  Every new endpoint PR adds its own second-institution 404 test.
 - Recommended defence in depth: PostgreSQL RLS with `SET LOCAL app.institution_id` per transaction. The runtime DB role must not own
   tables and must not have BYPASSRLS. Use a separate role for Flyway. Skipping RLS requires a recorded team-lead decision.
+  RLS is **deferred** to the indexes/RLS migration, not skipped (D-021).
 - Enforce authorization on the server. Hiding things in the UI is not security.
 - Hash passwords with a standard adaptive hash such as BCrypt or Argon2 via Spring Security. Never store them in plaintext or reversibly.
 - Store uploads (max 2 MB, PDF or photo) in private storage. The DB holds only reference, MIME type, size and SHA-256. Authorize

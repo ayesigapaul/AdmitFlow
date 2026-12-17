@@ -6,11 +6,11 @@ import static org.hamcrest.Matchers.emptyString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.admitflow.api.jsonapi.JsonApi;
+import com.admitflow.testsupport.TestData;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -49,24 +49,25 @@ class AuthControllerTest {
     @ServiceConnection
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:17-alpine");
 
-    // random per run: no password-like literals in the code (and the secret scanner stays meaningful)
-    static final String PASSWORD = "pw-" + UUID.randomUUID();
-    static final String OTHER_PASSWORD = "pw-" + UUID.randomUUID();
+    static final String PASSWORD = TestData.randomPassword();
+    static final String OTHER_PASSWORD = TestData.randomPassword();
 
     @Autowired MockMvc mvc;
     @Autowired JdbcTemplate jdbc;
     @Autowired PasswordEncoder passwordEncoder;
     @Autowired ObjectMapper json;
+    TestData data;
 
     @BeforeEach
     void seed() {
-        UUID a = institution("TEST-A");
+        data = new TestData(jdbc, passwordEncoder, mvc, json);
+        UUID a = data.institution("TEST-A");
         for (StaffRole role : StaffRole.values()) {
-            staff(a, role.name().toLowerCase() + "@test.example", PASSWORD, "ACTIVE", role);
+            data.staff(a, role.name().toLowerCase() + "@test.example", PASSWORD, "ACTIVE", role);
         }
-        staff(a, "disabled@test.example", PASSWORD, "DISABLED", StaffRole.VERIFIER);
+        data.staff(a, "disabled@test.example", PASSWORD, "DISABLED", StaffRole.VERIFIER);
         // same login in another institution, with another password
-        staff(institution("TEST-B"), "verifier@test.example", OTHER_PASSWORD, "ACTIVE", StaffRole.VERIFIER);
+        data.staff(data.institution("TEST-B"), "verifier@test.example", OTHER_PASSWORD, "ACTIVE", StaffRole.VERIFIER);
     }
 
     @ParameterizedTest
@@ -177,29 +178,10 @@ class AuthControllerTest {
     }
 
     private String tokenFor(String login) throws Exception {
-        String body = login("TEST-A", login, PASSWORD, JsonApi.MEDIA_TYPE).andReturn().getResponse().getContentAsString();
-        return json.readTree(body).at("/data/attributes/accessToken").asText();
+        return data.signIn("TEST-A", login, PASSWORD);
     }
 
     private ObjectNode loginBody(String institution, String login, String password) {
-        ObjectNode body = json.createObjectNode();
-        ObjectNode data = body.putObject("data").put("type", "sessions");
-        data.putObject("attributes")
-                .put("institutionCode", institution).put("loginIdentifier", login).put("password", password);
-        return body;
-    }
-
-    private UUID institution(String code) {
-        return jdbc.queryForObject("INSERT INTO admitflow.institution (institution_code, legal_name, display_name)"
-                + " VALUES (?, ?, ?) RETURNING institution_id", UUID.class, code, code + " Institute", code);
-    }
-
-    private void staff(UUID institution, String login, String password, String status, StaffRole role) {
-        UUID id = jdbc.queryForObject("INSERT INTO admitflow.staff_account (institution_id, full_name, login_identifier,"
-                + " login_identifier_normalized, password_hash, account_status) VALUES (?, ?, ?, ?, ?, ?)"
-                + " RETURNING staff_account_id", UUID.class,
-                institution, "Test " + role, login, login, passwordEncoder.encode(password), status);
-        jdbc.update("INSERT INTO admitflow.staff_role_assignment (institution_id, staff_account_id, role_code)"
-                + " VALUES (?, ?, ?)", institution, id, role.name());
+        return data.loginBody(institution, login, password);
     }
 }
