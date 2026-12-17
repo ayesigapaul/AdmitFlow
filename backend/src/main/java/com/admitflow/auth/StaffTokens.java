@@ -12,7 +12,7 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Component;
 
-/** Issues the access token a staff member gets at login. */
+/** Issues the access tokens for staff and applicants. */
 @Component
 public class StaffTokens {
 
@@ -30,21 +30,32 @@ public class StaffTokens {
     }
 
     public StaffSession issue(StaffAccount staff, List<StaffRole> roles) {
+        AccessToken token = sign("STAFF", staff.getInstitutionId(), staff.getId(),
+                roles.stream().map(Enum::name).toList());
+        return new StaffSession(token.sessionId(), token.value(), token.expiresAt(), staff.getId(),
+                staff.getFullName(), roles);
+    }
+
+    /** Signs a token for any kind of user. {@code roles} decide which endpoints it opens. */
+    public AccessToken sign(String kind, UUID institutionId, UUID userId, List<String> roles) {
         Instant now = Instant.now();
         UUID sessionId = UUID.randomUUID();
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer("admitflow")
                 .id(sessionId.toString())
-                .subject(staff.getId().toString())
+                .subject(userId.toString())
                 .issuedAt(now)
                 .expiresAt(now.plus(lifetime))
-                .claim(KIND, "STAFF")
-                .claim(INSTITUTION, staff.getInstitutionId().toString())
-                .claim(ROLES, roles.stream().map(Enum::name).toList())
+                .claim(KIND, kind)
+                .claim(INSTITUTION, institutionId.toString())
+                .claim(ROLES, roles)
                 .build();
         String token = encoder.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims))
                 .getTokenValue();
-        return new StaffSession(sessionId, token, claims.getExpiresAt(), staff.getId(), staff.getFullName(), roles);
+        return new AccessToken(sessionId, token, claims.getExpiresAt());
+    }
+
+    public record AccessToken(UUID sessionId, String value, Instant expiresAt) {
     }
 
     public record StaffSession(UUID sessionId, String accessToken, Instant expiresAt, UUID staffAccountId,

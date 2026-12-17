@@ -230,7 +230,7 @@ Names, DOB, phone, email, marks/percentiles, category and CET roll are **persona
 - `ON DELETE RESTRICT` on admissions history. Never cascade-delete.
 - Append-only: `document_submission` (re-upload creates a new version), `document_review`, `round_approval`, `round_execution`, `audit_event`.
 - **Flyway:** a migration is immutable once applied to a shared env. Fix forward with a new `V__`. Order: V1 schema, V2 tenant core,
-  V3 config/cycles, V4 applicant/documents (all applied), then rounds/allotments, acceptance/import/audit, indexes/RLS (planned).
+  V3 config/cycles, V4 applicant/documents, V5 applicant sign-in (all applied), then rounds/allotments, acceptance/import/audit, indexes/RLS (planned).
   Append-only tables are guarded by a trigger that rejects UPDATE and DELETE (`reject_change_to_history`).
 - Seed only **confirmed** reference data. No category aliases or score conversions until the client approves them.
 - Integration tests run all migrations on a clean Testcontainers PostgreSQL.

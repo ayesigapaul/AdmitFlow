@@ -14,7 +14,7 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtGra
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
- * Stateless API. Public: health, API docs and staff login. Everything else needs a valid Bearer token.
+ * Stateless API. Public: health, API docs, sign-in and applicant registration. Everything else needs a valid Bearer token.
  * Every rejection is a JSON:API error body (401 not signed in, 403 role not allowed).
  */
 @Configuration
@@ -27,7 +27,8 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/v1/health").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/applicant-login",
+                                "/api/v1/applicants").permitAll()
                         // API docs (turn off with API_DOCS_ENABLED=false)
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .anyRequest().authenticated())
