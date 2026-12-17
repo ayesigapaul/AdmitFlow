@@ -101,6 +101,21 @@ public class TestData {
                 + " document_type_id) VALUES (?, ?, ?, ?)", institution, cycle, category, documentType);
     }
 
+    /** Submits a valid application with one branch. Returns its path, e.g. /api/v1/applications/{id}. */
+    public String submitApplication(String applicantToken, UUID category, UUID cycleBranch) throws Exception {
+        ObjectNode body = json.createObjectNode();
+        ObjectNode resource = body.putObject("data").put("type", "applications");
+        resource.putObject("attributes").put("dateOfBirth", "2008-10-07").put("cetRollNumber", "ROLL-" + UUID.randomUUID())
+                .put("cetPercentile", 97.841).put("mathematicsPercentile", 98.1).put("physicsPercentile", 95.02);
+        ObjectNode relationships = resource.putObject("relationships");
+        relationships.putObject("category").putObject("data").put("type", "admission-categories").put("id", category.toString());
+        relationships.putObject("preferredBranches").putArray("data").addObject()
+                .put("type", "cycle-branches").put("id", cycleBranch.toString());
+        return mvc.perform(post("/api/v1/applications").header("Authorization", "Bearer " + applicantToken)
+                        .contentType(JsonApi.MEDIA).content(body.toString()))
+                .andReturn().getResponse().getHeader("Location");
+    }
+
     public ObjectNode loginBody(String institutionCode, String login, String password) {
         ObjectNode body = json.createObjectNode();
         body.putObject("data").put("type", "sessions").putObject("attributes")

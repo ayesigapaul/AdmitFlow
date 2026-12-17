@@ -58,6 +58,16 @@ public class Application {
     record Scores(BigDecimal cet, BigDecimal mathematics, BigDecimal physics) {
     }
 
+    public boolean isCancelled() {
+        return "CANCELLED".equals(applicationStatus);
+    }
+
+    /** After a document decision: VERIFIED only when every required document is verified (R7, SRS-FR-018). */
+    public void documentsChecked(boolean allRequiredVerified) {
+        this.applicationStatus = allRequiredVerified ? "VERIFIED" : "UNDER_REVIEW";
+        this.updatedAt = Instant.now();
+    }
+
     public UUID getId() {
         return id;
     }

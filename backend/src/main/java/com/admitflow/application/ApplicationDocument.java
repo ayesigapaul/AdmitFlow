@@ -26,6 +26,20 @@ public class ApplicationDocument {
     protected ApplicationDocument() {
     }
 
+    public UUID getId() {
+        return id;
+    }
+
+    public UUID getApplicationId() {
+        return applicationId;
+    }
+
+    /** VERIFIED or REJECTED by a verifier; an upload sets it back to PENDING. */
+    public void setCurrentStatus(String status) {
+        this.currentStatus = status;
+        this.updatedAt = Instant.now();
+    }
+
     ApplicationDocument(UUID institutionId, UUID applicationId, UUID documentTypeId, UUID sourceRuleId, boolean required) {
         this.id = UUID.randomUUID();
         this.institutionId = institutionId;

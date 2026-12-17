@@ -190,7 +190,11 @@ Errors: `409 DUPLICATE_APPLICATION` (this applicant or this CET roll already has
     "decision": "REJECTED", "rejectionReason": "Validity certificate is not legible; please re-upload." } } }
 ```
 `201 Created` with the `document-reviews` resource, plus `included` holding the slot (`application-documents`) and its new `currentStatus`.
-Errors: `422` rejection without a reason · `409 NO_SUBMISSION_TO_REVIEW` · `403 FORBIDDEN_ROLE` (not a Verifier).
+Errors: `422` rejection without a reason · `409 NO_SUBMISSION_TO_REVIEW` · `409 APPLICATION_CANCELLED` · `403 FORBIDDEN_ROLE` (not a Verifier) ·
+`404` another institution's application, or a document that isn't on this application.
+- Every review is kept; a new decision on the same upload is a new review. The application becomes `VERIFIED` only when every
+  required document is verified, otherwise `UNDER_REVIEW` (D-024).
+- `application-documents` (here and in §7.3 `include=documents`) carry `rejectionReason` while the document stands rejected.
 
 ### 7.5 `POST /api/v1/rounds/{id}/run`
 
