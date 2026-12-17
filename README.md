@@ -173,6 +173,8 @@ across institutions, and never committed. Test and demo data use invented people
 ## 📚 Docs
 
 - [CLAUDE.md](CLAUDE.md): full project rules, domain rules and open decisions
+- [docs/design/design-document.md](docs/design/design-document.md): design document (data model, data load, targets, risks)
+- [docs/design/api-conventions.md](docs/design/api-conventions.md): API payload conventions (JSON:API)
 - [docs/decision-log.md](docs/decision-log.md): client answers and technical decisions
 
 ---
