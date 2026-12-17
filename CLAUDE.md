@@ -153,7 +153,8 @@ Keep the **allotment engine as plain Java** with no Spring or JPA inside the alg
 1. **Merit:** CET percentile, highest first.
 2. **Seat pools:** for each preference, try an **OPEN** seat first, then a seat in the applicant's **own category**.
    ⚠️ The client's 17 Dec note asks for category first, which conflicts with this rule (D-011, OPEN-05). The client told us to
-   assume OPEN first until it is settled (D-013). Keep the pool order a single engine setting.
+   assume OPEN first until it is settled (open assumption A-1, D-013, D-016). The order is the single setting
+   `admission_cycle.seat_pool_order` (D-017), passed into the engine and part of the input fingerprint.
 3. **Tie-break:** higher Maths percentile, then higher Physics percentile, then **older** applicant (earlier DOB). If all four are
    equal: **lower application number** (D-009, accepted by the client 17 Dec, D-012). **Never** break ties by UUID,
    insertion order or randomness.
@@ -291,7 +292,7 @@ Anything overdue goes in the Friday status note.
 | ~~OPEN-02~~ | Answered 17 Dec: SEBC without validity competes as OPEN only until the office has verified validity (D-006, D-014) | Principal | closed |
 | ~~OPEN-03~~ | Answered 17 Dec: they are HSC marks; row incomplete, never ranked (D-007) | Admissions In-charge | closed |
 | ~~OPEN-04~~ | Answered 17 Dec: no Mgmt seats in this system (D-008) | Principal | closed |
-| OPEN-05 | Pool order: OPEN first (BRD Rule 2) or category first (client note 17 Dec)? (D-011). Assume OPEN first (D-013). **Blocks design approval** | Admissions In-charge + Principal | ASAP |
+| OPEN-05 | Pool order: OPEN first (BRD Rule 2) or category first (client note 17 Dec)? (D-011). Assume OPEN first (D-013). **Blocks design approval** | Admissions In-charge + Principal | not dated |
 | ~~OPEN-06~~ | Answered 17 Dec: final tie-break = lower application number accepted (D-012) | Admissions In-charge | closed |
 | SPEC-01 | Full applicant field list / mandatory fields | client/team | before form |
 | SPEC-02 | Applicant auth, mobile/email verification, recovery | client/team | before auth |
