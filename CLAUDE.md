@@ -152,8 +152,11 @@ Keep the **allotment engine as plain Java** with no Spring or JPA inside the alg
 
 1. **Merit:** CET percentile, highest first.
 2. **Seat pools:** for each preference, try an **OPEN** seat first, then a seat in the applicant's **own category**.
+   ⚠️ The client's 17 Dec note asks for category first, which conflicts with this rule (D-011, OPEN-05). Keep the pool order a
+   single engine setting and follow the BRD until the change is confirmed in writing.
 3. **Tie-break:** higher Maths percentile, then higher Physics percentile, then **older** applicant (earlier DOB). If all four are
-   equal, there is no rule yet (SPEC-04 / DB-08). **Never** break ties by UUID, insertion order or randomness. Surface it as an open issue.
+   equal: **lower application number** (D-009, team proposal awaiting client confirmation, OPEN-06). **Never** break ties by UUID,
+   insertion order or randomness.
 4. **Documents:** everyone needs marksheets, CET score card and domicile. Reserved categories also need a caste certificate and
    caste validity. EWS applicants also need an EWS certificate.
 5. **Acceptance deadline:** 3 working days from result publication, at 5:00 pm. Store the resolved deadline on the offer. The
@@ -241,8 +244,10 @@ Import rules:
 - Runs as a background job via `POST /api/v1/imports/applications`.
 - Idempotent: the same file checksum plus mapping version creates no duplicates the second time.
 - **Every one of the 1,866 rows** gets exactly one outcome: IMPORTED, SKIPPED_DUPLICATE, REJECTED or QUARANTINED. The row report must sum to 1,866.
-- Quarantine anything ambiguous. **Do not** convert marks/600 to percentile, merge categories, decide Mgmt rows, or infer document
-  verification from REMARK or FEE without a recorded client decision.
+- Quarantine anything ambiguous. **Do not** convert marks/600 to percentile, merge categories, or infer document verification from
+  REMARK or FEE without a recorded client decision.
+- Decided 17 Dec: marks out of 600 are **HSC marks**, so the row is QUARANTINED as incomplete and never ranked (D-007). Mgmt rows are
+  REJECTED as out of scope (D-008). NT-B, NT-C, NT-D and VJ are separate categories (D-005).
 - Load into a cycle flagged `is_test_cycle = true` / `data_origin = HISTORICAL_TEST_IMPORT`. It must never feed a live round.
 - **Never run the real import in CI.** CI uses a synthetic workbook with the same columns.
 
@@ -282,10 +287,12 @@ Anything overdue goes in the Friday status note.
 
 | ID | Question | Owner | Due |
 |---|---|---|---|
-| OPEN-01 | Are NT-B, NT-C, NT-D, VJ separate seat categories? | Admissions In-charge | 19 Dec |
-| OPEN-02 | Does a Maratha (SEBC) applicant without validity certificate compete as OPEN? | Principal | 19 Dec |
-| OPEN-03 | How are CET values given as marks out of 600 treated? | Admissions In-charge | before data load |
-| OPEN-04 | Are Mgmt seats in this system? | Principal | 22 Dec |
+| ~~OPEN-01~~ | Answered 17 Dec: separate categories, each with own seats (D-005) | Admissions In-charge | closed |
+| ~~OPEN-02~~ | Answered 17 Dec: SEBC without validity competes as OPEN only until validity is verified (D-006; "verified" to confirm) | Principal | closed |
+| ~~OPEN-03~~ | Answered 17 Dec: they are HSC marks; row incomplete, never ranked (D-007) | Admissions In-charge | closed |
+| ~~OPEN-04~~ | Answered 17 Dec: no Mgmt seats in this system (D-008) | Principal | closed |
+| OPEN-05 | Pool order: OPEN first (BRD Rule 2) or category first (client note 17 Dec)? (D-011) | Admissions In-charge + Principal | 19 Dec |
+| OPEN-06 | Confirm final tie-break = lower application number (D-009) | Admissions In-charge | 19 Dec |
 | SPEC-01 | Full applicant field list / mandatory fields | client/team | before form |
 | SPEC-02 | Applicant auth, mobile/email verification, recovery | client/team | before auth |
 | SPEC-03 | Branch codes and aliases (AI&DS, E&TC, AIDS duplicate row) | client | before import |

@@ -6,14 +6,25 @@
 |---|---|
 | **For** | Dr. Meenal Deshpande, Admissions In-charge (approval) |
 | **From** | AdmitFlow project team, LogicVeda Java Full Stack internship |
-| **Version** | 1.0, submitted for approval |
+| **Version** | 1.1, revised after your review of 17 Dec, submitted for approval |
 | **Date** | 17 December 2026 (due 19 December, BRD §13) |
-| **Based on** | BRD LV/DEL/BRD/2026-161 v1.0 and our question list No. 1 (sent 16 Dec) |
+| **Based on** | BRD LV/DEL/BRD/2026-161 v1.0, our question list No. 1 (sent 16 Dec) and your review of 17 Dec |
 
 You asked for four things: **the data model** (§2), **how we will load your file** (§4), **measurable targets for BRD
 section 10** (§5) and **the risks** (§6). Sections 1 and 3 give the short context needed to read them. Where your answer to our
 16 Dec questions is still pending, we say so and show what the system does until you decide. Nothing in this document
-decides a business rule on your behalf.
+decides a business rule on your behalf. Every answer and every assumption is recorded in our decision log (D-005 to D-011).
+
+### Changes in version 1.1 (your review of 17 Dec)
+
+| Your point | What the design now says | Where | Log |
+|---|---|---|---|
+| 1. Allotment order: category before OPEN; show how a seat is given within a category | Within-category allotment is now shown step by step with an example. **The order needs your confirmation:** your note asks for category first, but BRD Rule 2 and R10 say OPEN first. The example in §3.2 shows how the two orders give different results. | §3.2, §3.3 | D-011 |
+| 2. Name the final tie-break | After CET, Mathematics, Physics and date of birth: **lower application number**. Every applicant then has a different rank. *(Our proposal: please confirm.)* | §3.1 | D-009 |
+| 3. SEBC without validity competes as OPEN | Confirmed in the design: such an applicant is considered for **OPEN seats only** until the validity certificate is **verified**. | §3.4 | D-006 |
+| 4. NT-B, NT-C, NT-D and VJ separate | Confirmed: four separate categories, each with its own seats. | §2.1, §3.4 | D-005 |
+| 5. Marks out of 600 are HSC marks | Confirmed: such rows are listed as **incomplete, cannot be ranked**. They are set aside, never converted or guessed. | §4.2 | D-007 |
+| 6. Mgmt seats not in this system | Confirmed: there are no Mgmt seats in the system. Mgmt rows in last year's file are counted in the row report as *rejected: management seat*. | §1, §4.2 | D-008 |
 
 ---
 
@@ -29,8 +40,9 @@ decides a business rule on your behalf.
   are set aside for your review, never guessed. Loading the file twice changes nothing.
 - **Section 10 becomes nine measurable targets.** For example, a 2,000-applicant round finishes in under 60 seconds, and 600
   status checks in 10 minutes are answered with no errors. Each target has an automated test or a recorded demonstration.
-- **The biggest risks** are open rule questions (categories, final tie-break, SEBC, Mgmt seats) and the hosting plan (backups and
-  document storage). Both are being followed up, and neither stops the first slice.
+- **Ties always resolve the same way.** After CET, Mathematics, Physics and age, the lower application number ranks higher.
+- **The one point we need you to settle** is the allotment order: OPEN first (BRD Rule 2) or category first (your 17 Dec note).
+  The other big risk is the hosting plan (backups and document storage). Neither stops the first slice.
 
 ---
 
@@ -45,7 +57,8 @@ decides a business rule on your behalf.
 | Accounts | Record the bank fee receipt number |
 
 **Not in Release 1.0** (BRD §5.2): CAP rounds (the office types in the vacant seats), online payment, hostel, exams and
-attendance. Should-haves (TFWS, R11, and betterment, R17) are built only if their rules are confirmed in time.
+attendance. **Management (Mgmt) seats are not in this system** (your answer of 17 Dec): there are no Mgmt seats, rounds or
+routes. Should-haves (TFWS, R11, and betterment, R17) are built only if their rules are confirmed in time.
 
 **Until you approve this document** we build only the first slice due 22 Dec: staff login, one branch, one submitted
 application and one verified document.
@@ -86,7 +99,7 @@ erDiagram
 
 | Area | Records | What they hold |
 |---|---|---|
-| **Institution and set-up** | institution, admission cycle (e.g. 2027), branch, intake per branch, category, document types and rules | Your branches and intake for a year. Which documents each category needs (Rule 4). Every record belongs to one institution. |
+| **Institution and set-up** | institution, admission cycle (e.g. 2027), branch, intake per branch, category, document types and rules | Your branches and intake for a year. The categories, with NT-B, NT-C, NT-D and VJ as four separate categories, each with its own seats. Which documents each category needs (Rule 4). Every record belongs to one institution. |
 | **Applicant and application** | applicant, application, branch preference | The applicant is the person (name, date of birth, mobile, email). The application is their entry for one year: category, CET roll number, CET, Mathematics and Physics percentiles, and up to five branch choices in order. |
 | **Documents** | required document, each upload, each review | Every upload is kept as a new version. A verifier's decision is never overwritten. A re-upload goes back to "pending" until it is checked again. |
 | **Rounds and seats** | round, seat bucket, carried-forward seat | The seats for each round by branch and category: the vacant-after-CAP count the office types in (R2), plus seats carried forward from the previous round. |
@@ -113,25 +126,85 @@ These are enforced by the database itself, so a bug or a hand-made change cannot
 
 ---
 
-## 3. How a round works (short)
+## 3. How a round works
 
-1. The administrator enters the vacant seats per branch and category for the round.
-2. The system takes every application that is **fully verified at that moment**.
-3. **Merit order:** CET percentile, highest first. Ties: higher Mathematics, then higher Physics, then the older applicant (Rule 3).
-4. In merit order, each applicant gets their **highest preference with a free seat**: an OPEN seat first, then a seat in their
-   own category (Rule 2, R10).
-5. For **every** preference the system records the reason. Examples: *"Allotted: CSE, OPEN"*, *"Not allotted: the last OPEN
+Before a round, the administrator enters the vacant seats per branch and category. When the round is run, the system takes
+every application that is **fully verified at that moment** (R7) and works in four steps: rank (§3.1), allot (§3.2, §3.3),
+explain and approve (§3.5).
+
+### 3.1 Merit order and the final tie-break
+
+Applicants are ranked by these values, in this order. A later value is used only when all earlier ones are equal.
+
+| Step | Value | Higher rank goes to | Source |
+|---|---|---|---|
+| 1 | CET percentile | the higher percentile | Rule 1 |
+| 2 | Mathematics percentile | the higher percentile | Rule 3 |
+| 3 | Physics percentile | the higher percentile | Rule 3 |
+| 4 | Date of birth | the older applicant (earlier date) | Rule 3 |
+| 5 | **Application number** | **the lower number** | *Our proposal (D-009): please confirm* |
+
+**Why application number.** The system gives each application its number when it is submitted. Numbers count upwards, are
+never reused, and are never shared by two applications. Step 5 therefore always separates two applicants, and the same data
+always gives the same order. It also means that, if everything else is equal, the applicant who submitted first ranks
+higher, which is a simple and visible rule to explain. The system **never** uses chance or the order rows happen to be
+stored in. If you prefer another final rule, it replaces step 5 and nothing else changes.
+
+*Example:* last year 12 applicants had 99.99. Among them, the higher Mathematics percentile ranks first, then Physics, then
+the older applicant, and only if all of those are equal, the lower application number.
+
+### 3.2 The order of seat pools: needs your confirmation
+
+Your note of 17 Dec asks that the round **consider the applicant's category before OPEN**. BRD §11 Rule 2 and R10 say the
+opposite: *"An applicant is first considered for OPEN seats; if none in that preference, for their category's seats."* Both
+documents come from Vidyanidhi, and the two orders give **different results**. So we have not changed the rule on our own:
+please confirm which order applies, and whether the Principal agrees, since Rule 2 is an agreed business rule.
+
+*Example:* CSE has 1 OPEN seat and 1 OBC seat; IT has 1 OPEN seat. Three applicants, all with preferences CSE then IT:
+
+| Merit rank | Applicant | Category | **OPEN first** (BRD Rule 2) | **Category first** (your 17 Dec note) |
+|---|---|---|---|---|
+| 1 | A | OBC | CSE, OPEN seat | CSE, OBC seat |
+| 2 | B | OPEN | CSE OPEN seat taken → **IT**, OPEN seat | **CSE**, OPEN seat |
+| 3 | C | OBC | **CSE**, OBC seat | CSE full → **IT**, OPEN seat |
+
+With OPEN first, C (OBC) gets CSE and B (OPEN) gets IT. With category first, it is the other way round. The order is a single
+setting in the allotment engine, so we can build either one without delay once you confirm. Until then the design follows
+BRD Rule 2 as signed.
+
+### 3.3 How a seat is given within a category
+
+The round does not fill one category at a time. It goes through applicants **one at a time, in merit order** (§3.1). For each
+applicant it tries their preferences in order. For each preference it tries the seat pools in the agreed order (§3.2). It
+gives the **first free seat it finds**, and the applicant is then finished for this round.
+
+So a seat in a category, for example the OBC seat in CSE, goes to the **highest-ranked applicant of that category who wants
+CSE and has not already got a higher preference**. Nobody lower in merit can take that seat ahead of someone higher who
+wants it. In the example above (OPEN first), C gets the CSE OBC seat because A, the only OBC applicant ranked above C, had
+already been given a seat.
+
+Each applicant gets **at most one seat** per round, and a pool never gives out more seats than it has.
+
+### 3.4 Category rules confirmed on 17 Dec
+
+- **NT-B, NT-C, NT-D and VJ** are four separate categories, each with its own seats (D-005).
+- **SEBC without a validity certificate** competes as **OPEN only** until the validity certificate is verified (D-006). Such an
+  applicant enters the round on the documents every applicant needs (marksheets, CET score card, domicile). The missing
+  validity certificate doesn't keep them out of the round. Once the validity certificate is verified, they are considered
+  for SEBC seats too, in the agreed order. *We read "received" in your note as "verified by a clerk", because only verified
+  documents count (R7). Please tell us if you meant otherwise.*
+- **Mgmt seats** are not in the system (D-008).
+
+### 3.5 Reasons, approval and deadlines
+
+1. For **every** preference the system records the reason. Examples: *"Allotted: CSE, OPEN"*, *"Not allotted: the last OPEN
    seat in CSE went at 97.84 and the last OBC seat at 95.10"*, *"Not considered: a higher preference was allotted"*.
-6. The run stores a fingerprint of its exact inputs. A re-run on the same inputs must give the same result. If it doesn't, the
+2. The run stores a fingerprint of its exact inputs. A re-run on the same inputs must give the same result. If it doesn't, the
    system reports it.
-7. The Principal reviews and approves. Only then do applicants see their result, and the cut-offs by branch and category are
+3. The Principal reviews and approves. Only then do applicants see their result, and the cut-offs by branch and category are
    published (R19).
-8. The deadline (3 working days, 5 pm, Rule 5) is worked out once and saved on each offer. Seats not accepted by then are
+4. The deadline (3 working days, 5 pm, Rule 5) is worked out once and saved on each offer. Seats not accepted by then are
    carried to the next round.
-
-> **If two applicants are equal on all four tie-break values** (Q5 pending), the system will **not** pick one by chance or by
-> order of entry. *Proposal:* the round stops and lists the tied applicants **if, and only if, the tie decides who gets a
-> seat**. Otherwise they share a rank. Once you give the rule, it is added and tested.
 
 ---
 
@@ -149,8 +222,8 @@ These are enforced by the database itself, so a bug or a hand-made change cannot
    |---|---|
    | **Loaded** | All values are clear. The application is created. |
    | **Duplicate, skipped** | An exact repeat of a row already loaded (the same APP_NO and the same values). |
-   | **Rejected** | The row cannot be used at all, for example a missing APP_NO. |
-   | **Set aside for review** | One or more values are unclear (see 4.2). Nothing is guessed. The row and its reason are listed for you. |
+   | **Rejected** | The row cannot be used at all, for example a missing APP_NO, or it is a Management (Mgmt) row, which is not in this system. |
+   | **Set aside for review** | One or more values are unclear or missing (see 4.2). Nothing is guessed. The row and its reason are listed for you. Rows with no usable CET percentile are listed as **incomplete: cannot be ranked**. |
 
 5. The **row report** shows the totals for each outcome and the reason for each row set aside. It identifies rows only by
    application number and row number, never by name, phone or date of birth. **The totals must add up to 1,866.** If they
@@ -168,19 +241,19 @@ What we do with each problem listed in BRD §8, and which of our 16 Dec question
 |---|---|---|---|
 | APP_NO | Some rows repeat exactly | Exact repeat → *duplicate, skipped*. Same APP_NO with different values → both *set aside*. | – |
 | DOB | Five formats | Read as day-month-year (Indian convention) once you confirm. A date that still can't be read is *set aside*. | 25 |
-| CATEGORY | OPEN/Open/GEN/General, OBC/O.B.C/OBC-NCL, NT-B/NT-C/VJ/VJNT, SEBC/Maratha | Names mapped to one category only after you approve the list. Until then, any unapproved name is *set aside*. | 1, 22 |
-| CET_PERCENTILE | Some with %, some marks out of 600, some blank | "%" removed. Marks out of 600 and blanks are *set aside*, never converted, unless you give an official conversion. | 3 |
-| ADMISSION_TYPE | CAP, Institute, IL, Against CAP, Mgmt | Original value kept. Grouping (e.g. IL = Institute) and Mgmt handling only as you decide. | 4, 29 |
+| CATEGORY | OPEN/Open/GEN/General, OBC/O.B.C/OBC-NCL, NT-B/NT-C/VJ/VJNT, SEBC/Maratha | NT-B, NT-C, NT-D and VJ load as four separate categories (confirmed). Other names (e.g. GEN → OPEN, VJNT → VJ, Maratha → SEBC) are mapped only after you approve the list. Until then, any unapproved name is *set aside*. | 22 |
+| CET_PERCENTILE | Some with %, some marks out of 600, some blank | "%" removed. **Marks out of 600 are HSC marks, not CET** (confirmed): those rows, and blanks, are *set aside* as **incomplete: cannot be ranked**. Never converted or guessed. | D-007 |
+| ADMISSION_TYPE | CAP, Institute, IL, Against CAP, Mgmt | **Mgmt rows are *rejected: management seat, not in this system*** (confirmed). They still count in the 1,866 total. Other values are kept as in the file. Grouping (e.g. IL = Institute) only as you decide. | D-008, 29 |
 | BRANCH_PREF | Separated by `,` `/` `>`, AI&DS and E&TC | Split on any of the three, order kept. AI&DS → AIDS and E&TC → ENTC once confirmed. | 23, 24 |
 | STATUS | Not updated after cancellations | Original value kept. Not trusted for any decision. A status that conflicts with FEE is listed in the report. | 26 |
 | FEE | Paid, Partial, Y, a number, blank | Original value kept. Never turned into a fee receipt unless Accounts agrees. | 26 |
 | MOBILE | With/without +91 and spaces | Stored as 10 digits after removing +91 and spaces. Used for the duplicate check. | 21 |
 | REMARK | Validity pending, domicile pending, gap year | Kept as a note. **Never** used to mark a document verified or pending. | – |
 | GENDER, TFWS, ALLOTTED | Not described in the BRD | Not loaded until you tell us what they mean. | 27 |
-| (Maths, Physics) | Not in the file | Left empty, never invented. Tied rows are shown as tied in the test merit list. | 28 |
+| (Maths, Physics) | Not in the file | Left empty, never invented. In the test merit list, applicants tied on CET are marked *"Mathematics and Physics not in file"* so the missing steps are visible. | 28 |
 
-**What we need from you before 26 Dec:** answers to Q1, Q3, Q4 and Q21–Q29. With those, the load can run on 26 Dec as planned.
-Without them, the load still runs, but more rows are *set aside*.
+**What we need from you before 26 Dec:** answers to Q21–Q29. With those, the load can run on 26 Dec as planned. Without them,
+the load still runs, but more rows are *set aside*.
 
 ---
 
@@ -211,10 +284,10 @@ Likelihood and impact: H = high, M = medium, L = low.
 
 | # | Risk | L | I | What we do about it |
 |---|---|---|---|---|
-| R1 | **Category rules not confirmed in time** (Q1 NT/VJ categories, Q2 SEBC without validity, Q6 which seats each category may take). The round could allot wrongly. | M | H | Categories and their seat rights are **settings, not code**, so an answer changes a setting. A round on live data stays blocked until the rules are confirmed. We chase this in the Friday status note. |
-| R2 | **No final tie-break rule** (Q5). A full four-way tie could decide a seat. | M | H | Never broken by chance. The round stops and lists the tie (§3) until you give the rule. |
+| R1 | **Allotment order unsettled.** Your 17 Dec note (category first) conflicts with BRD Rule 2 and R10 (OPEN first), and Q6 (which seats each category may take) is still open. Building on the wrong order would allot the wrong seats. | M | H | The pool order and category seat rights are **settings, not code** (§3.2). We follow BRD Rule 2 until you confirm. A round on live data stays blocked until both are confirmed. We chase this in the Friday status note. NT/VJ categories, SEBC and Mgmt are now settled (D-005, D-006, D-008). |
+| R2 | **Final tie-break not yet confirmed.** Ties are common at the top (12 at 99.99 last year). | L | H | We named a rule (lower application number, §3.1) so a tie never goes unresolved. If you choose another rule, only that one step changes, and its test changes with it. |
 | R3 | **The 200-applicant hand-checked answer (AC-2) arrives late** (Q30). We can't prove the round matches your method before release. | M | H | We build our own invented test cases for each rule now. We ask for the 200 cases by 22 Dec so there is time to fix differences before 31 Dec. |
-| R4 | **Last year's file is messier than described**, so many rows are set aside and the test merit list is thin. | H | M | Setting rows aside is safe and visible. The row report shows exactly which decision (Q1, Q3, Q22–Q29) would bring each group of rows in. |
+| R4 | **Last year's file is messier than described**, so many rows are set aside and the test merit list is thin. | H | M | Setting rows aside is safe and visible. The row report shows exactly which decision (Q22–Q29) would bring each group of rows in. HSC-marks rows stay incomplete by your decision (D-007). |
 | R5 | **Hosting limits.** The free Render database has no backups and expires after a time limit. Free web services have no permanent disk for uploaded documents, and they sleep when idle, which slows the first status checks. | H | H | Raised with LogicVeda (hosting, storage). Meanwhile: our own scheduled backups, documents kept in separate private storage (not on the web server), and a paid or always-on plan for UAT and release if LogicVeda agrees. Affects T1 and T8. |
 | R6 | **Applicant sign-in method undecided** (Q20). An SMS one-time code needs an SMS service the institute may not have. | M | M | *Proposal:* mobile number or email with a password for Release 1.0, plus password reset by email. SMS can come later. |
 | R7 | **Deadline calendar unknown** (Q15: Saturdays, holidays). A wrong deadline would wrongly release a seat. | M | H | The office enters the holiday list. Each offer stores the deadline it was given, so a later calendar change never moves an existing deadline. Deadlines are not set until you confirm the calendar. |
@@ -231,9 +304,9 @@ All are in our question list of 16 Dec. In order of urgency:
 
 | By | Questions | Unblocks |
 |---|---|---|
-| **19 Dec** | Q1 NT/VJ categories, Q2 SEBC without validity (Principal), Q6 category seat rights | Seat matrix and round rules |
-| **22 Dec** | Q4 Mgmt seats (Principal), Q5 final tie-break, Q14 accept vs pay, Q15 working days, Q20 applicant sign-in, Q30 the 200-applicant test set | Rounds, deadlines, applicant login, AC-2 |
-| **Before the load (26 Dec)** | Q3 marks out of 600, Q21–Q29 file questions | Last year's data load |
+| **19 Dec** | **Allotment order** (§3.2: OPEN first or category first, with the Principal's agreement), **final tie-break** (§3.1: confirm lower application number), **SEBC validity** (§3.4: "received" means verified?), Q6 category seat rights | Round rules |
+| **22 Dec** | Q14 accept vs pay, Q15 working days, Q20 applicant sign-in, Q30 the 200-applicant test set | Rounds, deadlines, applicant login, AC-2 |
+| **Before the load (26 Dec)** | Q21–Q29 file questions | Last year's data load |
 | When convenient | Q7–Q13, Q16–Q19, Q31–Q33 | Forms, letters, merit-list print |
 
 Each answer goes into our decision log and is treated as part of the requirements (BRD §13).
@@ -242,7 +315,7 @@ Each answer goes into our decision log and is treated as part of the requirement
 
 ## 8. Approval
 
-We ask you to approve this design, including the targets in §5 and the proposals marked *Proposal*, so the build can go past the
+We ask you to approve this design, including the targets in §5, the final tie-break in §3.1 and the proposals marked *Proposal*, with the allotment order in §3.2 as you confirm it, so the build can go past the
 first slice. Changes after approval are recorded in the decision log with the reason.
 
 | | For Vidyanidhi Institute of Engineering | For the project team |
