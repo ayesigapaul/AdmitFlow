@@ -349,6 +349,7 @@ Wk4 (1–12 Jan) Release & Client Walkthrough.
 - [x] `docker compose up` starts PostgreSQL and the container shows **healthy**
 
 **Rhythm:** status note every **Friday by 6 pm** (completed, planned, blocked, questions pending), plus the weekly mentor update in the platform.
+Every Friday note must list **A-1 / OPEN-05 (allotment order) as open** until the client decides it in writing (D-018).
 
 ### Release deliverables (12 Jan)
 
