@@ -43,7 +43,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Applications")
 @RestController
 @RequestMapping(path = "/api/v1/applications", produces = {JsonApi.MEDIA_TYPE, MediaType.APPLICATION_JSON_VALUE})
-class ApplicationController {
+public class ApplicationController {
 
     private static final Set<String> INCLUDES = Set.of("documents", "preferences", "category");
 
@@ -109,10 +109,20 @@ class ApplicationController {
         }
         if (include.contains("documents")) {
             d.documents().forEach(s -> included.add(new Resource("application-documents", s.id().toString(),
-                    Map.of("documentCode", s.code(), "documentName", s.name(), "required", s.required(),
-                            "currentStatus", s.status()), null)));
+                    documentAttributes(s), null)));
         }
         return included;
+    }
+
+    /** Also used by the verify response, so both show a document the same way. */
+    public static Map<String, Object> documentAttributes(ApplicationDocumentRepository.Slot s) {
+        Map<String, Object> attributes = new LinkedHashMap<>();
+        attributes.put("documentCode", s.code());
+        attributes.put("documentName", s.name());
+        attributes.put("required", s.required());
+        attributes.put("currentStatus", s.status());
+        attributes.put("rejectionReason", s.rejectionReason());
+        return attributes;
     }
 
     record SubmitRequest(@NotNull @Valid Data data) {

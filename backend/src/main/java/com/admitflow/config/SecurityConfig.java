@@ -30,6 +30,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/applicant-login",
                                 "/api/v1/applicants").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/applications").hasRole("APPLICANT")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/applications/*/documents/*/verify").hasRole("VERIFIER")
                         // API docs (turn off with API_DOCS_ENABLED=false)
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .anyRequest().authenticated())
