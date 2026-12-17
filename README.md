@@ -91,7 +91,8 @@ To run only the database: `docker compose up -d`.
 - **Port 5433 already in use:** pick another port for both the DB and the app: `DB_PORT=5440 ./mvnw spring-boot:run`.
 - **Colima: Testcontainers says "Could not find a valid Docker environment":**
   `export DOCKER_HOST=unix://$HOME/.colima/default/docker.sock TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock`
-- Config comes from environment variables (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `PORT`). Never commit a `.env` file.
+- Config comes from environment variables (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `PORT`, `JWT_SECRET`, `TOKEN_LIFETIME`). Never commit a `.env` file.
+- **`JWT_SECRET`** (32+ characters) signs sign-in tokens. Locally you can leave it unset: a random key is used, and you'll need to sign in again after each restart. Servers must set it.
 </details>
 
 ## 🔌 API contract
