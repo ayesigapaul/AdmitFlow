@@ -5,7 +5,6 @@ import com.admitflow.auth.StaffTokens.StaffSession;
 import java.time.Instant;
 import java.util.Optional;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,16 +13,13 @@ import org.springframework.transaction.annotation.Transactional;
 public class StaffLoginService {
 
     private final StaffAccountRepository staffAccounts;
-    private final PasswordEncoder passwordEncoder;
+    private final Passwords passwords;
     private final StaffTokens tokens;
-    // checked when the login doesn't exist, so a wrong login takes as long as a wrong password
-    private final String hashOfNothing;
 
-    StaffLoginService(StaffAccountRepository staffAccounts, PasswordEncoder passwordEncoder, StaffTokens tokens) {
+    StaffLoginService(StaffAccountRepository staffAccounts, Passwords passwords, StaffTokens tokens) {
         this.staffAccounts = staffAccounts;
-        this.passwordEncoder = passwordEncoder;
+        this.passwords = passwords;
         this.tokens = tokens;
-        this.hashOfNothing = passwordEncoder.encode("no account has this password");
     }
 
     /**
@@ -34,7 +30,7 @@ public class StaffLoginService {
     public StaffSession login(String institutionCode, String login, String password) {
         Optional<StaffAccount> account =
                 staffAccounts.findForLogin(institutionCode.trim(), StaffAccount.normalizeLogin(login));
-        boolean passwordMatches = matches(password, account.map(StaffAccount::getPasswordHash).orElse(hashOfNothing));
+        boolean passwordMatches = passwords.matches(password, account.map(StaffAccount::getPasswordHash));
         if (account.isEmpty() || !passwordMatches || !account.get().isActive()) {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", "Sign-in failed",
                     "The institution code, login or password is not correct.");
@@ -42,13 +38,5 @@ public class StaffLoginService {
         StaffAccount staff = account.get();
         staff.recordLogin(Instant.now());
         return tokens.issue(staff, staffAccounts.findActiveRoles(staff.getInstitutionId(), staff.getId()));
-    }
-
-    private boolean matches(String password, String hash) {
-        try {
-            return passwordEncoder.matches(password, hash);
-        } catch (IllegalArgumentException tooLongForBcrypt) {   // BCrypt refuses passwords over 72 bytes
-            return false;
-        }
     }
 }

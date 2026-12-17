@@ -248,6 +248,26 @@ Sending the same `idempotencyKey` again returns the existing batch, not a new on
 **Exception:** plain `application/json`, `200 {"status":"UP"}` (or `503 {"status":"DOWN"}`). It is Spring Actuator-compatible,
 so Render health checks and the platform check work without needing to understand JSON:API. It exposes no tenant or applicant data.
 
+### 7.11 Applicant account (our own endpoints, not in the fixed contract)
+
+> **Proposal** (design R6, D-022) until the client answers Q20 and Q21: mobile number or email, plus a password.
+
+`POST /api/v1/applicants`: register. Public.
+```json
+{ "data": { "type": "applicants", "attributes": {
+    "institutionCode": "VIE", "fullName": "Asha Testcase",
+    "mobileNumber": "9000000001", "email": "asha@example.test", "password": "••••••••" } } }
+```
+`201 Created` with the `applicants` resource (`fullName` only). Then sign in.
+Errors: `409 DUPLICATE_APPLICANT` (mobile or email already registered at this institution; the detail doesn't say which) ·
+`422 VALIDATION_FAILED` (10-digit Indian mobile; password of 8 to 72 characters) · `404` unknown institution code.
+
+`POST /api/v1/auth/applicant-login`: sign in. Public. Same request as §7.1; `loginIdentifier` is the mobile number or email.
+`201 Created` as in §7.1, with an `applicant` relationship instead of `staffAccount`. The token's only role is `APPLICANT`.
+Every failure is the same **401 `INVALID_CREDENTIALS`**.
+
+**Staff endpoints must check the role** (e.g. `hasRole("VERIFIER")`): an applicant's token is also a valid sign-in.
+
 ## 8. Exceptions summary
 
 | Endpoint | Deviation | Why |
