@@ -41,7 +41,7 @@ public class StaffLoginService {
         }
         StaffAccount staff = account.get();
         staff.recordLogin(Instant.now());
-        return tokens.issue(staff, staffAccounts.findActiveRoles(staff.getId()));
+        return tokens.issue(staff, staffAccounts.findActiveRoles(staff.getInstitutionId(), staff.getId()));
     }
 
     private boolean matches(String password, String hash) {

@@ -61,9 +61,10 @@ public class ApiExceptionHandler {
                 "Method not allowed", null, null));
     }
 
+    /** An unknown path answers exactly like an unknown record. */
     @ExceptionHandler(NoResourceFoundException.class)
     ResponseEntity<JsonApi.Errors> notFound(NoResourceFoundException e) {
-        return respond(HttpStatus.NOT_FOUND, notFoundError());
+        return api(new NotFoundException());
     }
 
     /** Anything unexpected: log it with the request ID, tell the caller nothing about the cause. */
@@ -72,11 +73,6 @@ public class ApiExceptionHandler {
         log.error("Unexpected error", e);
         return respond(HttpStatus.INTERNAL_SERVER_ERROR, error(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR",
                 "Internal error", null, null));
-    }
-
-    /** The one "not found" error. A record of another institution must get exactly this (AC-1). */
-    public static JsonApi.Error notFoundError() {
-        return error(HttpStatus.NOT_FOUND, "NOT_FOUND", "Not found", "The requested record does not exist.", null);
     }
 
     public static JsonApi.Error error(HttpStatus status, String code, String title, String detail, String pointer) {
