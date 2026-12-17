@@ -3,7 +3,7 @@
 Guidance for Claude (and any teammate) working in this repository. Read this before changing anything.
 
 AdmitFlow is the admissions and seat-allotment system for **Vidyanidhi Institute of Engineering, Nagpur** (VIE), built by a
-four-person LogicVeda internship team. Release **v1.0.0** is due **12 Jan 2027**.
+two-person LogicVeda internship team (AYESIGA PAUL, team lead, and Dnyaneshwari Kolekar). Release **v1.0.0** is due **12 Jan 2027**.
 
 **Core idea:** the merit and allotment rules are the product. Any applicant must be able to see why they got a seat or didn't, and
 the same inputs must always give the same result. Last year a merit-list complaint against the college was upheld at the university.
@@ -58,8 +58,8 @@ git switch develop && git pull
 git switch -c task/<short-name>
 # ...small commits, every day you work...
 git push -u origin task/<short-name>
-# open a PR  task/<short-name> -> develop ; ask ONE teammate to review
-# CI must be green + 1 approval before merge
+# open a PR  task/<short-name> -> develop ; the other team member reviews
+# CI must be green + 1 approval; then the team lead merges
 # after merge: delete the task branch
 ```
 
@@ -69,7 +69,9 @@ Release: PR `develop -> main` once the milestone is stable, then tag on `main` (
 
 - **Never commit straight to `main` or `develop`.** Before editing code, Claude checks the current branch. If it's `main` or
   `develop`, Claude creates a `task/...` branch first, or asks which one to use.
-- Every PR needs **one teammate review** and a **green CI build** (build plus all tests) before merge.
+- Every PR needs **one review from the other team member** and a **green CI build** (build plus all tests) before merge.
+- **Only the team lead (repo admin) merges** into `develop` and `main`. A ruleset blocks updates to both branches for everyone
+  else, and the lead can bypass it only by merging a PR (D-019). The teammate opens PRs and reviews; she doesn't merge.
 - **Everyone commits from their own GitHub account** (BRD Annexure A.5). Don't commit for a teammate.
 - **Small commits with clear messages, every working day.** Use imperative mood and say what changed:
   `Add tie-break by Physics percentile to MeritComparator`.
