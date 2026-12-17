@@ -407,8 +407,8 @@ first slice. Changes after approval are recorded in the decision log with the re
 | | For Vidyanidhi Institute of Engineering | For the project team |
 |---|---|---|
 | Name | Dr. Meenal Deshpande | |
-| Decision | Approved / approved with changes / not approved | |
-| Date | | |
+| Decision | *"The design now meets what I asked for. You may proceed with the first slice."* A-1 stays open until decided in writing (D-018) | |
+| Date | 17 Dec 2026, 12:36 pm (Team Workspace) | |
 
 ---
 
