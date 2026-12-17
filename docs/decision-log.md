@@ -20,6 +20,8 @@ Client answers are part of the requirements.
 | D-013 | 2026-12-17 | **Assumption, by client instruction:** until the category-first request (D-011) is settled, the round uses the order in the signed BRD: **OPEN first, then own category**. The client cannot approve the design until the conflict is settled | Dr. Deshpande, Team Workspace, 17 Dec 12:27 | Allotment engine, design approval | BRD Rule 2, R10, D-011 |
 | D-014 | 2026-12-17 | **Client answer:** "received" for SEBC validity means **verified by the office**. An uploaded but unverified (or rejected) certificate does not count. Finalises D-006 | Dr. Deshpande, Team Workspace, 17 Dec 12:27 | Eligibility | D-006, R7 |
 | D-015 | 2026-12-17 | **Client answer:** Mgmt rows are listed as **"Not in this system"** and are never allotted. The import gives them outcome REJECTED, reason `NOT_IN_SYSTEM`. They are never loaded as applications and still count towards 1,866. Finalises D-008 | Dr. Deshpande, Team Workspace, 17 Dec 12:27 | Import, row report | D-008 |
+| D-016 | 2026-12-17 | **Client answer:** the allotment order is **still undecided, and no date can be given**. Keep OPEN first, then own category, for each preference (signed BRD) as **open assumption A-1**, and record it as an open point. Keep building the first slice only. The worked example and Mgmt handling are accepted | Dr. Deshpande, Team Workspace, 17 Dec 12:32 | Allotment engine, design approval, build scope | D-011, D-013, OPEN-05 |
+| D-017 | 2026-12-17 | **Team design:** the pool order is one setting, `admission_cycle.seat_pool_order` (`OPEN_FIRST` default, or `CATEGORY_FIRST`). It is part of each round's `input_fingerprint`. Only the team changes it, on the client's written instruction, logged here. It is locked once a round of that cycle is approved. Everything that depends on it is listed in design §3.6 | Team, at client's request (17 Dec 12:32) | Allotment engine, data model, tests | Design §3.6, A-1 |
 
 ## Open (awaiting client)
 
@@ -29,5 +31,5 @@ Client answers are part of the requirements.
 | OPEN-02 | Maratha (SEBC) without validity certificate competes as OPEN? | Principal | 19 Dec | Closed: D-006, D-014 |
 | OPEN-03 | Treatment of CET values given as marks out of 600 | Admissions In-charge | Before load | Closed: D-007 |
 | OPEN-04 | Are Mgmt seats in this system? | Principal | 22 Dec | Closed: D-008 |
-| OPEN-05 | Allotment pool order: OPEN first (BRD Rule 2) or category first (17 Dec note)? | Admissions In-charge + Principal | 19 Dec | **Open:** D-011. Assume OPEN first until settled (D-013). Blocks design approval |
+| OPEN-05 | Allotment pool order: OPEN first (BRD Rule 2) or category first (17 Dec note)? | Admissions In-charge + Principal | Not dated (client, 17 Dec) | **Open:** D-011. Open assumption A-1: OPEN first (D-013, D-016). Single setting (D-017). Blocks design approval |
 | OPEN-06 | Confirm final tie-break = lower application number | Admissions In-charge | 19 Dec | Closed: D-012 |
