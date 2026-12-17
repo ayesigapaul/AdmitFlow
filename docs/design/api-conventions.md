@@ -271,6 +271,14 @@ Every failure is the same **401 `INVALID_CREDENTIALS`**.
 
 **Staff endpoints must check the role** (e.g. `hasRole("VERIFIER")`): an applicant's token is also a valid sign-in.
 
+### 7.12 Application form lists (our own endpoints)
+
+For any signed-in user, always for the user's own institution:
+- `GET /api/v1/cycle-branches`: active branches of the cycle open for applications, by code (`branchCode`, `branchName`). `data: []` when no cycle is open.
+- `GET /api/v1/admission-categories`: active categories (`code`, `name`).
+
+Use their `id`s in `relationships` when submitting (§7.2).
+
 ## 8. Exceptions summary
 
 | Endpoint | Deviation | Why |

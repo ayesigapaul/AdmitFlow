@@ -17,6 +17,18 @@ public interface AdmissionCycleRepository extends TenantRepository<AdmissionCycl
               and (c.applicationCloseAt is null or c.applicationCloseAt > instant)""")
     Optional<AdmissionCycle> findOpen(UUID institutionId);
 
+    /** The branches an applicant can choose in this cycle, by code. */
+    @Query("""
+            select new com.admitflow.cycle.AdmissionCycleRepository$OfferedBranch(cb.id, b.branchCode, b.branchName)
+            from CycleBranch cb, Branch b
+            where cb.institutionId = :institutionId and cb.admissionCycleId = :cycleId and cb.activeStatus = true
+              and b.id = cb.branchId and b.activeStatus = true
+            order by b.branchCode""")
+    List<OfferedBranch> findOffered(UUID institutionId, UUID cycleId);
+
+    record OfferedBranch(UUID cycleBranchId, String code, String name) {
+    }
+
     /** How many of these branches are offered in this cycle. */
     @Query("""
             select count(cb) from CycleBranch cb, Branch b
