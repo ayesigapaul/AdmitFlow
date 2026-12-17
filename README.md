@@ -68,6 +68,7 @@ flowchart LR
 ## 🚀 Getting started
 
 **You need:** JDK 21 (newer also works; CI uses 21) · Node 22.12+ (`.nvmrc` pins 22, so `nvm use` or Herd picks it automatically) · Docker (Desktop, Colima or similar). The Maven wrapper is included, so you don't need to install Maven.
+New machine? Follow **[docs/setup.md](docs/setup.md)** (Windows, macOS and Linux install steps).
 
 ```bash
 git clone https://github.com/ayesigapaul/AdmitFlow.git && cd AdmitFlow
@@ -173,6 +174,7 @@ across institutions, and never committed. Test and demo data use invented people
 ## 📚 Docs
 
 - [CLAUDE.md](CLAUDE.md): full project rules, domain rules and open decisions
+- [docs/setup.md](docs/setup.md): machine setup (tools, versions, first run)
 - [docs/design/design-document.md](docs/design/design-document.md): design document (data model, data load, targets, risks)
 - [docs/design/api-conventions.md](docs/design/api-conventions.md): API payload conventions (JSON:API)
 - [docs/decision-log.md](docs/decision-log.md): client answers and technical decisions
