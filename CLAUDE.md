@@ -58,8 +58,8 @@ git switch develop && git pull
 git switch -c task/<short-name>
 # ...small commits, every day you work...
 git push -u origin task/<short-name>
-# open a PR  task/<short-name> -> develop ; the other team member reviews
-# CI must be green + 1 approval; then the team lead merges
+# open a PR  task/<short-name> -> develop
+# CI must be green; the team lead reviews and merges
 # after merge: delete the task branch
 ```
 
@@ -69,9 +69,9 @@ Release: PR `develop -> main` once the milestone is stable, then tag on `main` (
 
 - **Never commit straight to `main` or `develop`.** Before editing code, Claude checks the current branch. If it's `main` or
   `develop`, Claude creates a `task/...` branch first, or asks which one to use.
-- Every PR needs **one review from the other team member** and a **green CI build** (build plus all tests) before merge.
-- **Only the team lead (repo admin) merges** into `develop` and `main`. A ruleset blocks updates to both branches for everyone
-  else, and the lead can bypass it only by merging a PR (D-019). The teammate opens PRs and reviews; she doesn't merge.
+- Every change goes through a PR with a **green CI build** (build plus all tests). No approval is required (D-019).
+- **Only the team lead (repo admin) reviews and merges** into `develop` and `main`. A ruleset blocks updates to both branches
+  for everyone else, and the lead can bypass it only by merging a PR (D-019). The teammate opens PRs; she doesn't approve or merge.
 - **Everyone commits from their own GitHub account** (BRD Annexure A.5). Don't commit for a teammate.
 - **Small commits with clear messages, every working day.** Use imperative mood and say what changed:
   `Add tie-break by Physics percentile to MeritComparator`.
