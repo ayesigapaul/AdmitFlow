@@ -182,5 +182,5 @@ across institutions, and never committed. Test and demo data use invented people
 ---
 
 <div align="center">
-<sub>Built by a four-person team · LogicVeda Java Full Stack internship · Dec 2026 – Jan 2027</sub>
+<sub>Built by a two-person team · LogicVeda Java Full Stack internship · Dec 2026 – Jan 2027</sub>
 </div>
