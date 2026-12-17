@@ -26,9 +26,9 @@ public final class JsonApi {
         }
     }
 
-    /** Top-level document. {@code data} is one {@link Resource} or a list of them. */
+    /** Top-level document. {@code data} is one {@link Resource} or a list of them, and is always written: an empty list is {@code []}. */
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    public record Document(Object data, List<Resource> included) {
+    public record Document(@JsonInclude(JsonInclude.Include.ALWAYS) Object data, List<Resource> included) {
         public static Document of(Resource data) {
             return new Document(data, List.of());
         }
