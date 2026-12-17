@@ -16,6 +16,8 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate   # schema is owned by Flyway, never by Hibernate
+    properties:
+      hibernate.default_schema: admitflow
   flyway:
     schemas: admitflow
     default-schema: admitflow
@@ -28,6 +30,15 @@ springdoc:
     enabled: ${API_DOCS_ENABLED:true}    # UI at /swagger-ui.html
     operations-sorter: alpha
     tags-sorter: alpha
+
+admitflow:
+  auth:
+    jwt-secret: ${JWT_SECRET:}            # at least 32 bytes; if unset a random key is used (dev only, see TokenConfig)
+    token-lifetime: ${TOKEN_LIFETIME:PT8H}
+
+logging:
+  pattern:
+    correlation: "[%X{correlationId:-}] "   # request ID in every log line; never personal data
 
 server:
   port: ${PORT:8080}
