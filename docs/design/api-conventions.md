@@ -13,7 +13,7 @@ and methods are **not changed** by anything in this document.
 
 | | Rule |
 |---|---|
-| Response `Content-Type` | `application/vnd.api+json` |
+| Response `Content-Type` | `application/vnd.api+json`. If the client's `Accept` allows only `application/json`, the same body is sent as `application/json` (D-020). Errors are always `application/vnd.api+json`. |
 | Request `Content-Type` | `application/vnd.api+json`. **Also accept `application/json`**, so curl, Postman and any HTTP client that sends plain JSON still works. This is a deliberate leniency, logged in D-002. |
 | 415 Unsupported Media Type | Request uses `application/vnd.api+json` with any media-type parameter other than `ext`/`profile` (spec MUST) |
 | 406 Not Acceptable | Every JSON:API instance in `Accept` carries a parameter other than `ext`/`profile` (spec MUST) |
@@ -140,7 +140,7 @@ Request:
     "attributes": { "fullName": "Test Verifier", "roles": ["VERIFIER"] } } ] }
 ```
 - Wrong user, wrong password and wrong institution all return the same **401 `INVALID_CREDENTIALS`**, so the response never reveals which accounts exist.
-- The password is never logged or echoed. *Token type (JWT or opaque) is a design-doc decision.*
+- The password is never logged or echoed. The token is a JWT (HS256, 8 h) carrying the staff id, `institutionId` and `roles` (D-020). Send it as `Authorization: Bearer <accessToken>`.
 - `institutionCode` is needed because login identifiers are unique per institution (DB design).
 
 ### 7.2 `POST /api/v1/applications`: submit an application
