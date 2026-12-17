@@ -4,6 +4,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -22,6 +23,7 @@ public class Applicant {
     private String emailAddress;
     private String emailNormalized;
     private String passwordHash;
+    private LocalDate dateOfBirth;
     private Instant createdAt;
     private Instant updatedAt;
 
@@ -61,6 +63,12 @@ public class Applicant {
 
     public String getFullName() {
         return fullName;
+    }
+
+    /** Given on the application form; decides ties between equal scores (Rule 3). */
+    public void setDateOfBirth(LocalDate dateOfBirth) {
+        this.dateOfBirth = dateOfBirth;
+        this.updatedAt = Instant.now();
     }
 
     String getPasswordHash() {

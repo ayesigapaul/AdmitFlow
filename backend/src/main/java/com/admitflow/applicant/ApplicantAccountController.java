@@ -1,6 +1,5 @@
 package com.admitflow.applicant;
 
-import com.admitflow.api.jsonapi.ApiException;
 import com.admitflow.api.jsonapi.JsonApi;
 import com.admitflow.applicant.ApplicantAccountService.Session;
 import io.swagger.v3.oas.annotations.Operation;
@@ -40,7 +39,7 @@ class ApplicantAccountController {
     @Operation(summary = "Applicant registers", description = "A mobile number or email already registered is a 409.")
     @PostMapping("/applicants")
     ResponseEntity<JsonApi.Document> register(@Valid @RequestBody RegisterRequest request) {
-        requireType(request.data().type(), "applicants");
+        JsonApi.requireType(request.data().type(), "applicants");
         RegisterRequest.Attributes a = request.data().attributes();
         Applicant applicant = accounts.register(a.institutionCode(), a.fullName(), a.mobileNumber(), a.email(), a.password());
         return ResponseEntity.status(HttpStatus.CREATED).body(new JsonApi.Document(resource(applicant), null));
@@ -49,7 +48,7 @@ class ApplicantAccountController {
     @Operation(summary = "Applicant signs in", description = "Returns a Bearer access token. Every failure is the same 401.")
     @PostMapping("/auth/applicant-login")
     ResponseEntity<JsonApi.Document> login(@Valid @RequestBody LoginRequest request) {
-        requireType(request.data().type(), "sessions");
+        JsonApi.requireType(request.data().type(), "sessions");
         LoginRequest.Attributes a = request.data().attributes();
         Session s = accounts.login(a.institutionCode(), a.loginIdentifier(), a.password());
         JsonApi.Resource session = new JsonApi.Resource("sessions", s.token().sessionId().toString(),
@@ -63,13 +62,6 @@ class ApplicantAccountController {
     private static JsonApi.Resource resource(Applicant applicant) {
         return new JsonApi.Resource("applicants", applicant.getId().toString(),
                 Map.of("fullName", applicant.getFullName()), null);
-    }
-
-    private static void requireType(String actual, String expected) {
-        if (!expected.equals(actual)) {
-            throw new ApiException(HttpStatus.CONFLICT, "TYPE_MISMATCH", "Wrong resource type",
-                    "This endpoint creates resources of type '" + expected + "'.");
-        }
     }
 
     record RegisterRequest(@NotNull @Valid Data data) {

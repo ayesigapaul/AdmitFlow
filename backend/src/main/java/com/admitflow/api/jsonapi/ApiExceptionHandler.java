@@ -13,6 +13,7 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /** Turns every error raised in a controller into a JSON:API error document (api-conventions §5). */
@@ -23,7 +24,8 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(ApiException.class)
     ResponseEntity<JsonApi.Errors> api(ApiException e) {
-        return respond(e.status(), error(e.status(), e.code(), e.title(), e.getMessage(), null));
+        return respond(e.status(), new JsonApi.Error(CorrelationIdFilter.current(), String.valueOf(e.status().value()),
+                e.code(), e.title(), e.getMessage(), e.source()));
     }
 
     /** One error per invalid field, each pointing at it. The rejected value is never echoed. */
@@ -31,7 +33,8 @@ public class ApiExceptionHandler {
     ResponseEntity<JsonApi.Errors> invalid(MethodArgumentNotValidException e) {
         List<JsonApi.Error> errors = e.getBindingResult().getFieldErrors().stream()
                 .map(f -> error(HttpStatus.UNPROCESSABLE_ENTITY, "VALIDATION_FAILED", "Invalid attribute",
-                        f.getDefaultMessage(), "/" + f.getField().replace('.', '/')))
+                        f.getDefaultMessage(),
+                        "/" + f.getField().replace('.', '/').replace('[', '/').replace("]", "")))
                 .toList();
         return ResponseEntity.unprocessableEntity().contentType(JsonApi.MEDIA).body(new JsonApi.Errors(errors));
     }
@@ -64,6 +67,12 @@ public class ApiExceptionHandler {
     /** An unknown path answers exactly like an unknown record. */
     @ExceptionHandler(NoResourceFoundException.class)
     ResponseEntity<JsonApi.Errors> notFound(NoResourceFoundException e) {
+        return api(new NotFoundException());
+    }
+
+    /** An id in the path that isn't a UUID can't name any record. */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    ResponseEntity<JsonApi.Errors> malformedId(MethodArgumentTypeMismatchException e) {
         return api(new NotFoundException());
     }
 

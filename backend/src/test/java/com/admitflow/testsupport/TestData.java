@@ -58,6 +58,49 @@ public class TestData {
         return json.readTree(body).at("/data/attributes/accessToken").asText();
     }
 
+    /** Registers an invented applicant, signs in, and returns the access token. */
+    public String applicant(String institutionCode, String mobile, String email, String password) throws Exception {
+        ObjectNode register = json.createObjectNode();
+        register.putObject("data").put("type", "applicants").putObject("attributes")
+                .put("institutionCode", institutionCode).put("fullName", "Asha Testcase").put("mobileNumber", mobile)
+                .put("email", email).put("password", password);
+        mvc.perform(post("/api/v1/applicants").contentType(JsonApi.MEDIA).content(register.toString()));
+        String body = mvc.perform(post("/api/v1/auth/applicant-login").contentType(JsonApi.MEDIA)
+                        .content(loginBody(institutionCode, email, password).toString()))
+                .andReturn().getResponse().getContentAsString();
+        return json.readTree(body).at("/data/attributes/accessToken").asText();
+    }
+
+    public UUID openCycle(UUID institution) {
+        return jdbc.queryForObject("INSERT INTO admitflow.admission_cycle (institution_id, cycle_label, cycle_status)"
+                + " VALUES (?, '2027', 'OPEN') RETURNING admission_cycle_id", UUID.class, institution);
+    }
+
+    /** A branch offered in the cycle. Returns the cycle branch id. */
+    public UUID cycleBranch(UUID institution, UUID cycle, String code) {
+        UUID branch = jdbc.queryForObject("INSERT INTO admitflow.branch (institution_id, branch_code, branch_name)"
+                + " VALUES (?, ?, ?) RETURNING branch_id", UUID.class, institution, code, code + " branch");
+        return jdbc.queryForObject("INSERT INTO admitflow.cycle_branch (institution_id, admission_cycle_id, branch_id,"
+                + " approved_intake) VALUES (?, ?, ?, 60) RETURNING cycle_branch_id", UUID.class, institution, cycle, branch);
+    }
+
+    public UUID category(UUID institution, String code, String categoryClass) {
+        return jdbc.queryForObject("INSERT INTO admitflow.admission_category (institution_id, category_code,"
+                + " display_name, category_class) VALUES (?, ?, ?, ?) RETURNING category_id", UUID.class,
+                institution, code, code, categoryClass);
+    }
+
+    public UUID documentType(UUID institution, String code) {
+        return jdbc.queryForObject("INSERT INTO admitflow.document_type (institution_id, document_code, document_name)"
+                + " VALUES (?, ?, ?) RETURNING document_type_id", UUID.class, institution, code, code);
+    }
+
+    /** {@code category} null = asked from every applicant. */
+    public void documentRule(UUID institution, UUID cycle, UUID category, UUID documentType) {
+        jdbc.update("INSERT INTO admitflow.document_requirement_rule (institution_id, admission_cycle_id, category_id,"
+                + " document_type_id) VALUES (?, ?, ?, ?)", institution, cycle, category, documentType);
+    }
+
     public ObjectNode loginBody(String institutionCode, String login, String password) {
         ObjectNode body = json.createObjectNode();
         body.putObject("data").put("type", "sessions").putObject("attributes")
